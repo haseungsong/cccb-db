@@ -176,6 +176,8 @@ export default async function CardDetailPage({
             {contact.profileSummary ? <p>{contact.profileSummary}</p> : null}
             {contact.recentActivity ? <p><strong>최근 활동:</strong> {contact.recentActivity}</p> : null}
             {contact.collaborationNotes ? <p><strong>협업 포인트:</strong> {contact.collaborationNotes}</p> : null}
+            {contact.networkClues ? <p><strong>네트워킹 단서:</strong> {contact.networkClues}</p> : null}
+            {contact.interests ? <p><strong>관심사·키워드:</strong> {contact.interests}</p> : null}
             {contact.enrichmentSources ? <p className="text-xs text-slate-500">출처: {contact.enrichmentSources}</p> : null}
             {!contact.profileSummary && !contact.currentRole && !contact.recentActivity ? (
               <p className="text-slate-500">아직 약력이 없어요. 매주 자동 갱신 때 링크드인·기관 홈페이지·언론 출처로 채워져요.</p>

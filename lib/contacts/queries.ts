@@ -49,6 +49,8 @@ type ContactRow = {
   recent_activity: string | null;
   collaboration_notes: string | null;
   enrichment_sources: string | null;
+  network_clues: string | null;
+  interests: string | null;
   enriched_at: string | null;
   contact_status: string;
   primary_source_type: string;
@@ -168,6 +170,8 @@ export type ContactListItem = {
   recentActivity: string;
   collaborationNotes: string;
   enrichmentSources: string;
+  networkClues: string;
+  interests: string;
   enrichedAt: string;
   relationshipScore: number;
   commentCount: number;
@@ -422,7 +426,7 @@ const loadContactDataset = cache(async () => {
     supabase
       .from("contacts")
       .select(
-        "id, name, company, job_title, email, phone, website, address, city, country, cooperation_level, category_id, owner_staff_id, is_influencer, is_media, instagram_handle, followers_count, followers_updated_at, profile_summary, current_role, recent_activity, collaboration_notes, enrichment_sources, enriched_at, contact_status, primary_source_type, created_at, updated_at",
+        "id, name, company, job_title, email, phone, website, address, city, country, cooperation_level, category_id, owner_staff_id, is_influencer, is_media, instagram_handle, followers_count, followers_updated_at, profile_summary, current_role, recent_activity, collaboration_notes, enrichment_sources, network_clues, interests, enriched_at, contact_status, primary_source_type, created_at, updated_at",
       )
       .order("updated_at", { ascending: false })
       .range(from, to),
@@ -436,7 +440,7 @@ const loadContactDataset = cache(async () => {
         supabase
           .from("contacts")
           .select(
-            "id, name, company, job_title, email, phone, website, address, city, country, category_id, owner_staff_id, is_influencer, is_media, instagram_handle, followers_count, followers_updated_at, profile_summary, current_role, recent_activity, collaboration_notes, enrichment_sources, enriched_at, contact_status, primary_source_type, created_at, updated_at",
+            "id, name, company, job_title, email, phone, website, address, city, country, category_id, owner_staff_id, is_influencer, is_media, instagram_handle, followers_count, followers_updated_at, profile_summary, current_role, recent_activity, collaboration_notes, enrichment_sources, network_clues, interests, enriched_at, contact_status, primary_source_type, created_at, updated_at",
           )
           .order("updated_at", { ascending: false })
           .range(from, to),
@@ -653,6 +657,8 @@ function buildContactListItems(dataset: Dataset) {
       recentActivity: contact.recent_activity ?? "",
       collaborationNotes: contact.collaboration_notes ?? "",
       enrichmentSources: contact.enrichment_sources ?? "",
+      networkClues: contact.network_clues ?? "",
+      interests: contact.interests ?? "",
       enrichedAt: contact.enriched_at ?? "",
       ...(() => {
         const comments = commentsMap.get(contact.id) ?? [];

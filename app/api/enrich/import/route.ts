@@ -11,6 +11,8 @@ type Item = {
   recent_activity?: string;
   collaboration_notes?: string;
   enrichment_sources?: string | string[];
+  network_clues?: string;
+  interests?: string;
 };
 
 export async function POST(request: Request) {
@@ -33,6 +35,8 @@ export async function POST(request: Request) {
         enrichment_sources: Array.isArray(item.enrichment_sources)
           ? item.enrichment_sources.join(" ")
           : item.enrichment_sources ?? null,
+        network_clues: item.network_clues ?? null,
+        interests: item.interests ?? null,
         enriched_at: new Date().toISOString(),
       })
       .eq("id", item.id);
