@@ -22,6 +22,7 @@ export default function NetworkMap({ nodes, edges }: { nodes: NetNode[]; edges: 
   const [pathTo, setPathTo] = useState("");
   const [minDegree, setMinDegree] = useState(0);
   const [labels, setLabels] = useState(true);
+  const [preset, setPreset] = useState("전체");
   const dragRef = useRef<{ id: string | null; pan: boolean; sx: number; sy: number; vx: number; vy: number }>({ id: null, pan: false, sx: 0, sy: 0, vx: 0, vy: 0 });
   const svgRef = useRef<SVGSVGElement | null>(null);
 
@@ -147,7 +148,25 @@ export default function NetworkMap({ nodes, edges }: { nodes: NetNode[]; edges: 
           <button onClick={() => setView((v) => ({ ...v, k: Math.min(v.k + 0.25, 3) }))} className="rounded-full border border-slate-300 bg-white px-3 py-2 text-sm font-semibold">확대</button>
           <button onClick={() => setView((v) => ({ ...v, k: Math.max(v.k - 0.25, 0.6) }))} className="rounded-full border border-slate-300 bg-white px-3 py-2 text-sm font-semibold">축소</button>
           <button onClick={() => { setView({ x: 0, y: 0, k: 1 }); setSelectedId(null); }} className="rounded-full border border-slate-300 bg-white px-3 py-2 text-sm font-semibold">초기화</button>
+          <button onClick={() => {
+            const svg = svgRef.current; if (!svg) return;
+            const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a"); a.href = url; a.download = "인맥지도.svg"; a.click();
+            URL.revokeObjectURL(url);
+          }} className="rounded-full border border-slate-300 bg-white px-3 py-2 text-sm font-semibold">지도 저장</button>
           <span className="text-xs text-slate-500">드래그로 이동 · 점 끌어보기 · 누르면 연결만 강조</span>
+          <div className="flex gap-1.5">
+            {["전체", "기관 중심", "행사 중심", "핵심만"].map((name) => (
+              <button key={name} onClick={() => {
+                setPreset(name);
+                if (name === "전체") { setShow({ person: true, company: true, event: true }); setMinDegree(0); }
+                if (name === "기관 중심") { setShow({ person: true, company: true, event: false }); setMinDegree(1); }
+                if (name === "행사 중심") { setShow({ person: true, company: false, event: true }); setMinDegree(1); }
+                if (name === "핵심만") { setShow({ person: true, company: true, event: true }); setMinDegree(3); }
+              }} className={`rounded-full px-3 py-1.5 text-xs font-bold ${preset === name ? "bg-slate-950 text-white" : "bg-white text-slate-600 border border-slate-200"}`}>{name}</button>
+            ))}
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3">
           <span className="text-sm font-bold text-rose-800">연결 경로 찾기</span>
@@ -213,7 +232,7 @@ export default function NetworkMap({ nodes, edges }: { nodes: NetNode[]; edges: 
       <aside className="flex flex-col gap-3">
         {selected ? (
           <div className="rounded-2xl border border-cyan-200 bg-cyan-50 p-4 shadow-sm">
-            <div className="text-xs font-bold" style={{ color: color(selected.kind) }}>{kindLabel(selected.kind)} · 연결 {selected.degree}개</div>
+            <div className="text-xs font-bold" style={{ color: color(selected.kind) }}>{kindLabel(selected.kind)} · 연결 {selected.degree}개 · 중심성 {Math.round((selected.degree / Math.max(placed.length - 1, 1)) * 100)}점</div>
             <div className="mt-1 text-lg font-bold text-slate-950">{selected.label}</div>
             <div className="mt-1 text-sm leading-6 text-slate-700">{selected.sub}</div>
             {selected.href ? <Link href={selected.href} className="mt-3 inline-block rounded-full bg-cyan-600 px-4 py-2 text-sm font-semibold text-white">상세 보기</Link> : null}
