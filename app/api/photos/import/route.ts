@@ -35,10 +35,11 @@ export async function POST(request: Request) {
   for (const file of files) {
     const handle = file.name.replace(/\.[^.]+$/, "").toLowerCase();
     try {
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(handle);
       const { data: contact } = await supabase
         .from("contacts")
         .select("id")
-        .eq("instagram_handle", handle)
+        .eq(isUuid ? "id" : "instagram_handle", handle)
         .limit(1)
         .maybeSingle();
       if (!contact) throw new Error("not found");
