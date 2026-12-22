@@ -98,11 +98,25 @@ async function resolveStaffMember(displayName: string, email: string) {
   }
 
   const normalizedDisplayName = canonicalDisplayName.trim().toLowerCase();
-  return (
+  const byName =
     ((allStaff.data ?? []) as StaffRow[]).find(
       (row) => normalizeStaffName(row.name).trim().toLowerCase() === normalizedDisplayName,
-    ) ?? null
-  );
+    ) ?? null;
+  if (byName) {
+    if (email && !byName.email) {
+      await supabase.from("staff_members").update({ email }).eq("id", byName.id);
+    }
+    return byName;
+  }
+  if (email.endsWith("@kccbrazil.com.br") && canonicalDisplayName) {
+    const inserted = await supabase
+      .from("staff_members")
+      .insert({ name: canonicalDisplayName, email })
+      .select("id, name, email")
+      .single();
+    if (!inserted.error) return inserted.data as StaffRow;
+  }
+  return null;
 }
 
 export async function getOptionalActorContext() {

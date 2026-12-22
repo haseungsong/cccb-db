@@ -159,6 +159,14 @@ export default function UploadPage() {
     if (nextFiles[0]) void checkBlur(nextFiles[0].file);
   }
 
+  function handleAppendFile(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setSelectedFiles((prev) => [...prev, { file, previewUrl: URL.createObjectURL(file) }]);
+    void checkBlur(file);
+  }
+
   async function handleAnalyze(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -339,19 +347,24 @@ export default function UploadPage() {
             </span>
           </label>
 
-          <label className="mt-6 flex min-h-48 cursor-pointer flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-slate-50 px-6 text-center">
-            <span className="text-sm font-medium text-slate-700">촬영한 사진 또는 이미지 파일 선택</span>
-            <span className="mt-2 text-xs text-slate-500">
-              JPG, PNG, HEIC를 브라우저가 변환 가능한 범위에서 업로드
-            </span>
-            <input
-              className="mt-6 block w-full text-sm text-slate-600"
-              type="file"
-              multiple
-              accept="image/*"
-              capture="environment"
-              onChange={handleFileChange}
-            />
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <label className="flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-cyan-300 bg-cyan-50 px-4 text-center">
+              <span className="text-base font-bold text-cyan-950">1. 앞면 찍기</span>
+              <span className="mt-1 text-xs text-cyan-800">카메라가 열려요</span>
+              <input className="hidden" type="file" accept="image/*" capture="environment" onChange={handleAppendFile} />
+            </label>
+            <label className="flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 text-center">
+              <span className="text-base font-bold text-slate-900">2. 뒷면 찍기 (있으면)</span>
+              <span className="mt-1 text-xs text-slate-500">앞면 다음에 눌러주세요</span>
+              <input className="hidden" type="file" accept="image/*" capture="environment" onChange={handleAppendFile} />
+            </label>
+          </div>
+          <p className="mt-3 text-sm text-slate-600">
+            다음 명함도 같은 순서로 앞면, 뒷면을 찍으면 계속 쌓여요. 뒷면이 없으면 앞면만 찍고 분석하면 됩니다.
+          </p>
+          <label className="mt-3 flex cursor-pointer items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700">
+            갤러리에서 여러 장 한 번에 고르기
+            <input className="hidden" type="file" multiple accept="image/*" onChange={handleFileChange} />
           </label>
 
           <label className="mt-4 flex cursor-pointer items-center gap-3 rounded-2xl border border-cyan-200 bg-cyan-50 px-4 py-3 text-sm font-semibold text-cyan-950">

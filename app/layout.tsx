@@ -53,6 +53,7 @@ export default async function RootLayout({
               </span>
               <span className="text-xs text-slate-500">연락처 · 행사 · 검수 · 공유</span>
             </Link>
+            <Link href="/help" aria-label="사용 매뉴얼" className="absolute right-4 top-4 flex h-7 w-7 items-center justify-center rounded-full border border-cyan-300 bg-cyan-50 text-sm font-bold text-cyan-800">?</Link>
             {actor ? (
               <div className="flex w-full flex-col gap-3 lg:w-auto lg:items-end">
                 <nav className="flex w-full flex-wrap items-center gap-2 rounded-[1.5rem] border border-slate-200 bg-white px-2 py-2 text-sm text-slate-700 shadow-sm lg:w-auto lg:rounded-full">
@@ -93,10 +94,13 @@ export default async function RootLayout({
         </div>
         {actor ? (
           <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-slate-200 bg-white/90 px-4 py-6 backdrop-blur lg:flex">
-            <Link href="/" className="px-2">
-              <span className="block text-base font-bold tracking-tight text-slate-950">CCCB Contact Hub</span>
-              <span className="text-xs text-slate-500">문화원 통합 명함 DB</span>
-            </Link>
+            <div className="flex items-start justify-between px-2">
+              <Link href="/">
+                <span className="block text-base font-bold tracking-tight text-slate-950">CCCB Contact Hub</span>
+                <span className="text-xs text-slate-500">문화원 통합 명함 DB</span>
+              </Link>
+              <Link href="/help" aria-label="사용 매뉴얼" title="사용 매뉴얼" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-cyan-300 bg-cyan-50 text-sm font-bold text-cyan-800 hover:bg-cyan-100">?</Link>
+            </div>
             <SidebarNav />
             {staffOverview ? (
               <div className="mt-5 min-h-0 flex-1 overflow-y-auto border-t border-slate-200 pt-4">
