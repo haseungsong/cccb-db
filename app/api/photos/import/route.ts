@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getOptionalActorContext } from "@/lib/auth/actor";
 import { saveContactProfilePhotoBytes } from "@/lib/contacts/photo";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { unzipSync } from "fflate";
 
 export const maxDuration = 300;
 
@@ -10,7 +11,20 @@ export async function POST(request: Request) {
   if (!actor) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const formData = await request.formData();
-  const files = formData.getAll("photos").filter((f): f is File => f instanceof File);
+  const uploaded = formData.getAll("photos").filter((f): f is File => f instanceof File);
+  const files: Array<{ name: string; buffer: Buffer }> = [];
+  for (const file of uploaded) {
+    if (file.name.toLowerCase().endsWith(".zip")) {
+      const entries = unzipSync(new Uint8Array(await file.arrayBuffer()));
+      for (const [name, data] of Object.entries(entries)) {
+        if (/\.(jpe?g|png|webp)$/i.test(name) && !name.startsWith("__MACOSX")) {
+          files.push({ name: name.split("/").pop() ?? name, buffer: Buffer.from(data) });
+        }
+      }
+    } else {
+      files.push({ name: file.name, buffer: Buffer.from(await file.arrayBuffer()) });
+    }
+  }
   if (files.length === 0) return NextResponse.json({ error: "no files" }, { status: 400 });
 
   const supabase = createSupabaseAdminClient();
@@ -28,12 +42,7 @@ export async function POST(request: Request) {
         .limit(1)
         .maybeSingle();
       if (!contact) throw new Error("not found");
-      await saveContactProfilePhotoBytes(
-        supabase,
-        contact.id,
-        Buffer.from(await file.arrayBuffer()),
-        file.type || "image/jpeg",
-      );
+      await saveContactProfilePhotoBytes(supabase, contact.id, file.buffer, "image/jpeg");
       done += 1;
     } catch {
       failed += 1;

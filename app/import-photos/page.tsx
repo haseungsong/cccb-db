@@ -38,7 +38,7 @@ export default function ImportPhotosPage() {
           setBusy(false);
         }}
       >
-        <input name="photos" type="file" accept="image/*" multiple required className="block w-full text-sm" />
+        <input name="photos" type="file" accept="image/*,.zip" multiple required className="block w-full text-sm" />
         <button
           type="submit"
           disabled={busy}
