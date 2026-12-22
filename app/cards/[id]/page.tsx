@@ -163,7 +163,7 @@ export default async function CardDetailPage({
         </section>
       ) : null}
 
-      {contact.profileSummary || contact.currentRole || contact.recentActivity ? (
+      {true ? (
         <section className="rounded-2xl border border-cyan-200 bg-cyan-50 p-4 shadow-sm">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-base font-bold text-slate-950">프로필 · 약력</h2>
@@ -177,6 +177,9 @@ export default async function CardDetailPage({
             {contact.recentActivity ? <p><strong>최근 활동:</strong> {contact.recentActivity}</p> : null}
             {contact.collaborationNotes ? <p><strong>협업 포인트:</strong> {contact.collaborationNotes}</p> : null}
             {contact.enrichmentSources ? <p className="text-xs text-slate-500">출처: {contact.enrichmentSources}</p> : null}
+            {!contact.profileSummary && !contact.currentRole && !contact.recentActivity ? (
+              <p className="text-slate-500">아직 약력이 없어요. 매주 자동 갱신 때 링크드인·기관 홈페이지·언론 출처로 채워져요.</p>
+            ) : null}
           </div>
         </section>
       ) : null}
