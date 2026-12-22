@@ -18,6 +18,10 @@ export default function NetworkMap({ nodes, edges }: { nodes: NetNode[]; edges: 
   const [show, setShow] = useState({ person: true, company: true, event: true });
   const [view, setView] = useState({ x: 0, y: 0, k: 1 });
   const [tick, setTick] = useState(0);
+  const [pathFrom, setPathFrom] = useState("");
+  const [pathTo, setPathTo] = useState("");
+  const [minDegree, setMinDegree] = useState(0);
+  const [labels, setLabels] = useState(true);
   const dragRef = useRef<{ id: string | null; pan: boolean; sx: number; sy: number; vx: number; vy: number }>({ id: null, pan: false, sx: 0, sy: 0, vx: 0, vy: 0 });
   const svgRef = useRef<SVGSVGElement | null>(null);
 
@@ -86,6 +90,29 @@ export default function NetworkMap({ nodes, edges }: { nodes: NetNode[]; edges: 
   const matches = q ? placed.filter((n) => n.label.toLowerCase().includes(q)).slice(0, 8) : [];
   const selected = selectedId ? byId.get(selectedId) : null;
   const selectedLinks = selected ? edges.filter((e) => e.a === selected.id || e.b === selected.id).map((e) => byId.get(e.a === selected.id ? e.b : e.a)).filter(Boolean) as Placed[] : [];
+  const findNode = (text: string) => placed.find((n) => n.label.toLowerCase() === text.trim().toLowerCase()) ?? placed.find((n) => n.label.toLowerCase().includes(text.trim().toLowerCase()));
+  const path = useMemo(() => {
+    if (!pathFrom.trim() || !pathTo.trim()) return null;
+    const start = findNode(pathFrom); const goal = findNode(pathTo);
+    if (!start || !goal) return null;
+    const prev = new Map<string, string | null>([[start.id, null]]);
+    const queue = [start.id];
+    while (queue.length) {
+      const cur = queue.shift() as string;
+      if (cur === goal.id) break;
+      edges.forEach((e) => {
+        const next = e.a === cur ? e.b : e.b === cur ? e.a : null;
+        if (next && !prev.has(next)) { prev.set(next, cur); queue.push(next); }
+      });
+    }
+    if (!prev.has(goal.id)) return [];
+    const route: string[] = [];
+    let cur: string | null = goal.id;
+    while (cur) { route.unshift(cur); cur = prev.get(cur) ?? null; }
+    return route;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathFrom, pathTo, edges]);
+  const pathSet = path && path.length ? new Set(path) : null;
   const bridges = [...placed].filter((n) => n.kind === "person").sort((a, b) => b.degree - a.degree).slice(0, 8);
 
   const toSvg = (ev: React.PointerEvent) => {
@@ -122,6 +149,19 @@ export default function NetworkMap({ nodes, edges }: { nodes: NetNode[]; edges: 
           <button onClick={() => { setView({ x: 0, y: 0, k: 1 }); setSelectedId(null); }} className="rounded-full border border-slate-300 bg-white px-3 py-2 text-sm font-semibold">초기화</button>
           <span className="text-xs text-slate-500">드래그로 이동 · 점 끌어보기 · 누르면 연결만 강조</span>
         </div>
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3">
+          <span className="text-sm font-bold text-rose-800">연결 경로 찾기</span>
+          <input value={pathFrom} onChange={(e) => setPathFrom(e.target.value)} placeholder="출발 사람·기관" className="w-44 rounded-full border border-rose-200 bg-white px-3 py-1.5 text-sm" />
+          <span className="text-rose-400">→</span>
+          <input value={pathTo} onChange={(e) => setPathTo(e.target.value)} placeholder="도착 사람·기관" className="w-44 rounded-full border border-rose-200 bg-white px-3 py-1.5 text-sm" />
+          {path && path.length ? <span className="text-sm font-semibold text-rose-900">{path.map((id) => byId.get(id)?.label).join(" → ")}</span> : path && !path.length ? <span className="text-sm text-rose-700">아직 연결 경로가 없어요. 약력 단서가 쌓이면 생겨요.</span> : <span className="text-xs text-rose-700">누구를 통하면 닿는지 최단 경로를 보여줘요</span>}
+        </div>
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <label className="flex items-center gap-2">연결 {minDegree}개 이상만
+            <input type="range" min={0} max={8} value={minDegree} onChange={(e) => setMinDegree(Number(e.target.value))} />
+          </label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={labels} onChange={(e) => setLabels(e.target.checked)} /> 이름 표시</label>
+        </div>
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[radial-gradient(circle_at_50%_40%,#ffffff,#eef6f9)] shadow-sm">
           <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="block h-[72vh] w-full touch-none select-none"
             onPointerDown={(ev) => { const p = toSvg(ev); dragRef.current = { id: null, pan: true, sx: p.x, sy: p.y, vx: view.x, vy: view.y }; }}
@@ -140,11 +180,11 @@ export default function NetworkMap({ nodes, edges }: { nodes: NetNode[]; edges: 
               {edges.map((e, i) => {
                 const a = byId.get(e.a), b = byId.get(e.b);
                 if (!a || !b || !show[a.kind] || !show[b.kind]) return null;
-                const active = !neighbors || (neighbors.has(e.a) && neighbors.has(e.b));
-                return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={active && neighbors ? "#0891b2" : "#94a3b8"} strokeWidth={active && neighbors ? 2.2 : Math.min(e.weight, 2)} opacity={active ? (neighbors ? 0.85 : 0.32) : 0.05} />;
+                const active = pathSet ? pathSet.has(e.a) && pathSet.has(e.b) : !neighbors || (neighbors.has(e.a) && neighbors.has(e.b));
+                return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={active && (neighbors || pathSet) ? "#e11d48" : "#94a3b8"} strokeWidth={active && (neighbors || pathSet) ? 2.6 : Math.min(e.weight, 2)} opacity={active ? (neighbors || pathSet ? 0.9 : 0.32) : 0.05} />;
               })}
               {placed.filter((n) => show[n.kind]).map((n) => {
-                const dim = neighbors && !neighbors.has(n.id);
+                const dim = (pathSet && !pathSet.has(n.id)) || (neighbors && !neighbors.has(n.id)) || n.degree < minDegree;
                 const r = radius(n);
                 return (
                   <g key={n.id} opacity={dim ? 0.14 : 1} className="cursor-pointer"
@@ -160,9 +200,9 @@ export default function NetworkMap({ nodes, edges }: { nodes: NetNode[]; edges: 
                     ) : (
                       <circle cx={n.x} cy={n.y} r={r} fill={color(n.kind)} stroke="white" strokeWidth={selectedId === n.id ? 4 : 2} />
                     )}
-                    <text x={n.x} y={n.y + r + 13} textAnchor="middle" fontSize={n.kind === "person" ? 11 : 12.5} fontWeight={n.kind === "person" ? 600 : 800} fill="#0f172a" stroke="white" strokeWidth={3} paintOrder="stroke">
+                    {labels || n.kind !== "person" || focusId === n.id ? <text x={n.x} y={n.y + r + 13} textAnchor="middle" fontSize={n.kind === "person" ? 11 : 12.5} fontWeight={n.kind === "person" ? 600 : 800} fill="#0f172a" stroke="white" strokeWidth={3} paintOrder="stroke">
                       {n.label.length > 20 ? `${n.label.slice(0, 20)}…` : n.label}
-                    </text>
+                    </text> : null}
                   </g>
                 );
               })}
