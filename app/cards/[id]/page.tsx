@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { CopyTextButton, PhotoLightbox } from "@/app/_components/photo-lightbox";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -47,11 +48,10 @@ export default async function CardDetailPage({
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex flex-col gap-4 md:flex-row md:items-center">
           {contact.profileImages[0]?.signedUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <PhotoLightbox
               src={contact.profileImages[0].signedUrl}
               alt={contact.name}
-              className="h-24 w-24 shrink-0 rounded-2xl object-cover"
+              className="h-24 w-24 rounded-2xl object-cover"
             />
           ) : (
             <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-slate-200 text-sm font-semibold text-slate-600">
@@ -104,6 +104,8 @@ export default async function CardDetailPage({
                   이메일 보내기
                 </a>
               ) : null}
+              {contact.email ? <CopyTextButton text={contact.email} label="이메일 복사" /> : null}
+              {contact.phone ? <CopyTextButton text={contact.phone} label="전화 복사" /> : null}
               {contact.website?.includes("instagram.com") ? (
                 <>
                   <a
@@ -634,24 +636,10 @@ export default async function CardDetailPage({
 
                   <div className="mt-4 flex flex-wrap gap-3">
                     {card.previewUrl ? (
-                      <a
-                        href={card.previewUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-sm font-semibold text-cyan-700"
-                      >
-                        미리보기 이미지 열기
-                      </a>
+                      <PhotoLightbox src={card.previewUrl} alt="명함 미리보기" label="명함 사진 확대" />
                     ) : null}
                     {card.originalUrl ? (
-                      <a
-                        href={card.originalUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-sm font-semibold text-slate-700"
-                      >
-                        원본 이미지 열기
-                      </a>
+                      <PhotoLightbox src={card.originalUrl} alt="명함 원본" label="원본 사진 확대" />
                     ) : null}
                   </div>
 
