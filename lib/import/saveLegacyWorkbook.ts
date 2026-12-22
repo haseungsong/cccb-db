@@ -102,6 +102,8 @@ function buildNormalizedCardFromLegacyRow(row: LegacyMappedRow): NormalizedCard 
     name: row.name,
     company: row.company,
     jobTitle: row.jobTitle,
+    department: "",
+    social: "",
     email: row.email,
     phone: row.phone,
     website: row.socialUrl,

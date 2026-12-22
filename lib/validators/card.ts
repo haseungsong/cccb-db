@@ -4,6 +4,8 @@ export const normalizedCardSchema = z.object({
   name: z.string().default(""),
   company: z.string().default(""),
   jobTitle: z.string().default(""),
+  department: z.string().default(""),
+  social: z.string().default(""),
   email: z.string().default(""),
   phone: z.string().default(""),
   website: z.string().default(""),

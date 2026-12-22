@@ -11,6 +11,8 @@ type AnalyzedItem = {
     name: string;
     company: string;
     jobTitle: string;
+    department: string;
+    social: string;
     email: string;
     phone: string;
     website: string;
@@ -577,6 +579,8 @@ export default function UploadPage() {
                         ["name", "이름"],
                         ["company", "기관"],
                         ["jobTitle", "직책"],
+                        ["department", "부서"],
+                        ["social", "SNS"],
                         ["email", "이메일"],
                         ["phone", "전화번호"],
                         ["website", "웹사이트"],
