@@ -69,6 +69,7 @@ async function ensureStaffMember(displayName: string, email: string) {
   }
 
   if (existingByName.data) {
+    if (email) await supabase.from("staff_members").update({ email }).eq("id", existingByName.data.id);
     return existingByName.data.id;
   }
 
@@ -171,6 +172,7 @@ export async function signUpAction(formData: FormData) {
     email,
     password,
     options: {
+      emailRedirectTo: "https://cccb-db.vercel.app/auth",
       data: {
         display_name: displayName,
         team_name: teamName,
@@ -201,4 +203,34 @@ export async function signOutAction() {
   const supabase = await createSupabaseServerClient();
   await supabase.auth.signOut();
   redirect("/auth");
+}
+
+export async function sendCodeAction(formData: FormData) {
+  const email = normalizeEmail(getText(formData, "email"));
+  const displayName = normalizeStaffName(getText(formData, "displayName") || email.split("@")[0] || "담당자");
+  if (!isAllowedCultureCenterEmail(email)) {
+    redirectWithAuthError("login", "문화원 공식 이메일(@kccbrazil.com.br)로만 로그인할 수 있습니다.");
+  }
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: true, emailRedirectTo: "https://cccb-db.vercel.app/auth", data: { display_name: displayName } },
+  });
+  if (error) redirectWithAuthError("login", error.message);
+  await ensureStaffMember(displayName, email);
+  redirect(`/auth?mode=code&email=${encodeURIComponent(email)}&name=${encodeURIComponent(displayName)}`);
+}
+
+export async function verifyCodeAction(formData: FormData) {
+  const email = normalizeEmail(getText(formData, "email"));
+  const token = getText(formData, "token");
+  const displayName = normalizeStaffName(getText(formData, "displayName") || email.split("@")[0] || "담당자");
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+  if (error) redirect(`/auth?mode=code&email=${encodeURIComponent(email)}&name=${encodeURIComponent(displayName)}&error=${encodeURIComponent("인증번호가 틀렸거나 만료됐어요. 다시 받아주세요.")}`);
+  if (data.user) {
+    await ensureStaffMember(displayName, email);
+    await upsertProfile({ userId: data.user.id, email, displayName, teamName: "" });
+  }
+  redirect("/");
 }
