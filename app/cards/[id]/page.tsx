@@ -106,6 +106,9 @@ export default async function CardDetailPage({
                 </a>
               ) : null}
               {contact.email ? <CopyTextButton text={contact.email} label="이메일 복사" /> : null}
+              <a href={`/api/contacts/${contact.id}/vcard`} className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                휴대폰에 저장
+              </a>
               {contact.phone ? <CopyTextButton text={contact.phone} label="전화 복사" /> : null}
               {contact.website?.includes("instagram.com") ? (
                 <>

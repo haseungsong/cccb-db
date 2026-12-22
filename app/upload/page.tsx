@@ -111,6 +111,41 @@ export default function UploadPage() {
   );
   const issueCount = useMemo(() => items.filter((item) => item.issues.length > 0).length, [items]);
 
+  const [qualityWarning, setQualityWarning] = useState("");
+
+  async function checkBlur(file: File) {
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, 400 / bitmap.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let sum = 0;
+      let count = 0;
+      for (let y = 1; y < canvas.height - 1; y += 2) {
+        for (let x = 1; x < canvas.width - 1; x += 2) {
+          const i = (y * canvas.width + x) * 4;
+          const lap =
+            4 * data[i] - data[i - 4] - data[i + 4] - data[i - canvas.width * 4] - data[i + canvas.width * 4];
+          sum += lap * lap;
+          count += 1;
+        }
+      }
+      const variance = count ? sum / count : 0;
+      setQualityWarning(
+        variance < 120
+          ? "사진이 흐릿해 보여요. 빛 반사를 피하고 명함을 화면에 꽉 차게 다시 찍으면 인식이 훨씬 좋아져요."
+          : "",
+      );
+    } catch {
+      setQualityWarning("");
+    }
+  }
+
   function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const nextFiles = Array.from(event.target.files ?? []).map((file) => ({
       file,
@@ -118,6 +153,7 @@ export default function UploadPage() {
     }));
 
     setSelectedFiles(nextFiles);
+    if (nextFiles[0]) void checkBlur(nextFiles[0].file);
   }
 
   async function handleAnalyze(event: React.FormEvent<HTMLFormElement>) {
@@ -347,6 +383,9 @@ export default function UploadPage() {
             </div>
           ) : null}
 
+          {qualityWarning ? (
+            <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">{qualityWarning}</p>
+          ) : null}
           <button
             type="submit"
             disabled={selectedFiles.length === 0 || isAnalyzing || isSaving}
