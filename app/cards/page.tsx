@@ -3,6 +3,7 @@ import { SearchAutocomplete } from "@/app/_components/search-autocomplete";
 import { bulkAssignOwnerAction, sendContactExportEmailAction } from "@/app/actions";
 import { ContactAvatar } from "@/app/_components/contact-avatar";
 import { SelectionBar } from "@/app/_components/selection-bar";
+import PersonQuickView from "@/app/_components/person-quick-view";
 import { formatFollowers } from "@/lib/contacts/instagram";
 import { getContactFormOptions, getSearchableContacts, getSearchFacets, signContactPhotos } from "@/lib/contacts/queries";
 import { buildContactSearchParams, normalizeContactSearchFilters } from "@/lib/contacts/search";
@@ -239,6 +240,7 @@ export default async function CardsPage({
                 className="h-4 w-4 accent-cyan-700"
               />
             </label>
+            <PersonQuickView id={contact.id} name={contact.name} company={[contact.company, contact.currentRole].filter(Boolean).join(" · ")} summary={contact.profileSummary} photoUrl={contact.photoUrl} email={contact.email} phone={contact.phone} />
           <Link
             href={`/cards/${contact.id}`}
             className="group block h-full rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-cyan-300 hover:shadow-md"

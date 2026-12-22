@@ -78,9 +78,10 @@ export function BottomNav() {
     { href: "/cards", label: "연락처" },
     { href: "/upload", label: "명함 등록" },
     { href: "/events", label: "행사" },
+    { href: "/network", label: "인맥 지도" },
   ];
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-slate-200 bg-white/95 text-center text-xs font-semibold text-slate-500 backdrop-blur lg:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-slate-200 bg-white/95 text-center text-xs font-semibold text-slate-500 backdrop-blur lg:hidden">
       {links.map((link) => {
         const active = isActive(pathname, link.href);
         return (
