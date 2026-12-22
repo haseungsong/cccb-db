@@ -1,116 +1,81 @@
 import Link from "next/link";
 
-const sections: { title: string; items: string[] }[] = [
-  {
-    title: "처음 시작하기",
-    items: [
-      "로그인은 @kccbrazil.com.br 이메일만 됩니다. 처음이면 회원가입 탭에서 가입하세요.",
-      "한 번 로그인하면 자동 로그인이 유지됩니다. 휴대폰에서는 브라우저 메뉴의 '홈 화면에 추가'로 앱처럼 설치할 수 있어요.",
-      "왼쪽 메뉴(PC) 또는 아래 탭(휴대폰)이 기본 동선입니다: 홈 · 연락처 · 명함 등록 · 행사.",
-    ],
-  },
-  {
-    title: "명함 등록 (OCR)",
-    items: [
-      "명함 등록을 누르고 카메라로 찍으세요. 앞뒤면이 있으면 앞면, 뒷면 순서로 두 장 찍으면 한 명으로 합쳐집니다. 한 장만 있어도 됩니다.",
-      "여러 명이면 앞뒤, 앞뒤 순서로 계속 찍으세요. 앞뒤가 없는 명함만 모았으면 '앞뒤면 합치기' 체크를 끄세요.",
-      "포르투갈어·영어·한글 명함 모두 읽습니다. 이름·기관·부서·직책·이메일·전화·SNS·주소가 자동으로 채워져요.",
-      "분석 후 검수 화면에서 틀린 칸만 고치고 저장하세요. 이미 있는 사람이면 새로 만들지 않고 기존 연락처에 합쳐집니다.",
-      "등록한 사람이 자동으로 담당자가 됩니다. 흐릿하다는 경고가 뜨면 빛 반사를 피하고 명함을 화면에 꽉 차게 다시 찍으세요.",
-    ],
-  },
-  {
-    title: "연락처 찾기·관리",
-    items: [
-      "연락처 화면 위 검색창에 이름·기관·이메일을 치면 바로 찾습니다. 악센트 없이 쳐도 됩니다.",
-      "빠른 버튼으로 인플루언서·언론·사진 있음·전화 있음·담당자 없음 등을 골라 볼 수 있어요. 한 페이지에 100명씩 나옵니다.",
-      "카드 오른쪽 위 체크박스로 여러 명을 선택하면 아래에 선택 바가 떠서 이메일 복사, 담당자 일괄 지정을 할 수 있어요.",
-      "사람을 누르면 상세 화면이 열립니다. 사진 클릭하면 확대, 이메일·전화 복사, WhatsApp·메일 바로 보내기, 휴대폰에 저장(vCard)이 됩니다.",
-    ],
-  },
-  {
-    title: "관계 히스토리 (가장 중요)",
-    items: [
-      "상세 화면의 관계 히스토리에 행사 후 한 줄 코멘트와 별점을 남기세요. 누가, 어느 팀이, 언제 남겼는지 기록됩니다.",
-      "예: '한식 행사에 가족과 참석, 김치에 관심 많음, 다음에 쿠킹 클래스 초청'처럼 다음 담당자가 쓸 수 있게 적어주세요.",
-      "코멘트·별점·행사 참석이 쌓이면 관계 점수와 핵심 인사 추천에 반영됩니다.",
-      "다음 액션 칸이 지금 할 일을 알려줍니다. 오래 연락 없는 핵심 인사는 홈에서 따로 보여줘요.",
-    ],
-  },
-  {
-    title: "행사·초청·참석 체크",
-    items: [
-      "행사 화면에서 행사별 초청 명단을 보고, 현장에서는 휴대폰으로 참석/불참/예정 버튼을 눌러 체크하세요.",
-      "상세 화면 행사 이력에서도 같은 체크가 됩니다. 참석 기록은 관계 점수에 반영돼요.",
-      "'후속 연락 일정 만들기'를 누르면 참석자 전원에게 1일 뒤 감사 인사, 7일 뒤 자료 공유, 30일 뒤 협업 제안 일정이 생깁니다.",
-    ],
-  },
-  {
-    title: "담당자별 관리",
-    items: [
-      "왼쪽 메뉴 담당자별 관리에서 내 이름을 누르면 내가 맡은 사람들만 보입니다.",
-      "+ 담당자 추가를 누르면 담당자 관리 화면이 열립니다. 이름·이메일 추가, 이름 변경, 삭제가 됩니다. 삭제하면 그 담당자 연락처는 담당 미지정으로 돌아가요.",
-      "새 직원이 문화원 이메일로 가입·로그인하면 담당자 목록에 자동으로 추가됩니다.",
-      "담당 미지정을 누르면 아직 담당이 없는 사람들이 모이고, 선택해서 한 번에 나눠 지정할 수 있어요.",
-    ],
-  },
-  {
-    title: "사진·약력·팔로워",
-    items: [
-      "사진과 약력(현재 직책, 요약, 최근 기사·활동, 협업 포인트, 출처)은 매주 자동으로 채워지고 갱신됩니다. 직원들이 따로 찾을 필요 없어요.",
-      "인스타 주소가 있는 사람은 상세 화면에서 프로필 사진 가져오기를 눌러볼 수도 있습니다.",
-      "인플루언서는 팔로워 수가 카드에 표시되고 팔로워 순으로 정렬됩니다.",
-    ],
-  },
-  {
-    title: "중복·정리·발송",
-    items: [
-      "관리 메뉴의 검수·중복에서 중복 후보를 확인하고 자동 정리할 수 있어요. 합칠 때 행사 이력과 코멘트는 사라지지 않습니다.",
-      "홈의 연말 명함 정리에서 사진 없음·이메일 없음·전화 없음·담당자 없음 숫자를 보고 눌러서 바로 정리하세요.",
-      "발송 센터에서 대상을 골라 초대 메일 명단을 만들 수 있습니다. 연락처에서 선택한 사람들 이메일만 복사하는 방법도 있어요.",
-    ],
-  },
-  {
-    title: "자주 묻는 것",
-    items: [
-      "명함을 잘못 등록했어요: 상세 화면 아래 연락처 정보 수정에서 고치세요. 변경 이력이 남습니다.",
-      "같은 사람이 두 명 있어요: 검수·중복에서 합치세요.",
-      "담당자를 바꾸고 싶어요: 연락처에서 체크해서 선택 바에서 새 담당자를 지정하세요.",
-      "사진이 없어요: 매주 자동 갱신 때 채워집니다. 급하면 상세 화면에서 직접 사진을 올릴 수 있어요.",
-    ],
-  },
+const steps = [
+  { n: "1", title: "명함은 찍기만", body: "앞면·뒷면 찍으면 이름·기관·직책·연락처가 자동으로 채워져요. 많이 모이면 압축해서 척척이에게 주세요. 한 번에 다 등록해요.", color: "bg-cyan-600" },
+  { n: "2", title: "행사 후 한 줄", body: "누가 왔고, 뭘 좋아했고, 다음에 뭘 하면 좋은지 한 줄만 남기세요. 별점도 같이요. 이게 쌓이면 진짜 자산이 돼요.", color: "bg-rose-600" },
+  { n: "3", title: "필요할 때 바로 찾기", body: "행사 초청, 협업, 언론 연락 때 핵심 인사 추천과 인맥 지도가 누구부터 연락할지 알려줘요.", color: "bg-amber-600" },
 ];
 
 export default function HelpPage() {
   return (
-    <main className="flex w-full flex-col gap-4 px-4 py-4 xl:px-6">
-      <section className="rounded-3xl border border-cyan-200 bg-cyan-50 p-6 shadow-sm">
-        <h1 className="text-2xl font-bold text-slate-950">사용 매뉴얼</h1>
-        <p className="mt-2 text-sm leading-6 text-slate-700">
-          명함은 찍어서 넣고, 행사 후에는 한 줄 코멘트를 남기고, 초청할 때는 핵심 인사 추천을 보세요.
-          사진·약력·팔로워는 자동으로 채워집니다.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2 text-sm font-semibold">
-          <Link href="/upload" className="rounded-full bg-cyan-600 px-4 py-2 text-white">명함 등록하기</Link>
-          <Link href="/cards" className="rounded-full bg-white px-4 py-2 text-cyan-900">연락처 보기</Link>
-          <Link href="/events" className="rounded-full bg-white px-4 py-2 text-cyan-900">행사 보기</Link>
+    <main className="flex w-full flex-col gap-5 px-4 py-4 xl:px-6">
+      <section className="overflow-hidden rounded-3xl bg-slate-950 p-6 text-white sm:p-10">
+        <p className="text-sm font-bold text-cyan-300">문화원 통합 명함 DB</p>
+        <h1 className="mt-2 max-w-3xl text-3xl font-black leading-tight sm:text-5xl">명함은 찍고,<br />관계는 쌓이고,<br />필요할 때 바로 써먹어요.</h1>
+        <p className="mt-4 max-w-2xl text-base leading-7 text-slate-300">사진·약력·최근 기사·팔로워는 자동으로 채워져요. 여러분은 명함 찍기와 행사 후 한 줄 코멘트만 하면 돼요.</p>
+        <div className="mt-6 flex flex-wrap gap-2">
+          <Link href="/upload" className="rounded-full bg-cyan-500 px-5 py-3 font-bold">명함 등록하기</Link>
+          <Link href="/network" className="rounded-full bg-white px-5 py-3 font-bold text-slate-950">인맥 지도 보기</Link>
+          <Link href="/cards" className="rounded-full border border-white/40 px-5 py-3 font-bold">연락처 보기</Link>
         </div>
       </section>
-      <div className="grid gap-4 xl:grid-cols-2">
-        {sections.map((section) => (
-          <section key={section.title} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-slate-950">{section.title}</h2>
-            <ul className="mt-3 space-y-2 text-sm leading-6 text-slate-700">
-              {section.items.map((item) => (
-                <li key={item} className="flex gap-2">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-500" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
+
+      <section className="grid gap-4 lg:grid-cols-3">
+        {steps.map((s) => (
+          <article key={s.n} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className={`flex h-12 w-12 items-center justify-center rounded-2xl text-xl font-black text-white ${s.color}`}>{s.n}</div>
+            <h2 className="mt-4 text-2xl font-black">{s.title}</h2>
+            <p className="mt-2 leading-7 text-slate-600">{s.body}</p>
+          </article>
         ))}
-      </div>
+      </section>
+
+      <section className="grid gap-4 lg:grid-cols-2">
+        <article className="rounded-3xl bg-cyan-50 p-6">
+          <h2 className="text-2xl font-black">명함이 많으면 척척이에게 한 번에</h2>
+          <p className="mt-3 leading-7 text-slate-700">100장, 200장도 괜찮아요. 앞뒤 순서대로 찍어 압축 파일이나 드라이브 링크로 주면, 척척이가 읽고 중복을 합치고 담당자까지 지정해 등록해요. 여러분이 한 장씩 입력한 것처럼요.</p>
+          <p className="mt-3 rounded-2xl bg-white p-4 font-semibold">급한 1~2장만 사이트에서 바로 찍으세요.</p>
+        </article>
+        <article className="rounded-3xl bg-rose-50 p-6">
+          <h2 className="text-2xl font-black">한 줄 코멘트가 왜 중요한가요?</h2>
+          <div className="mt-3 space-y-2">
+            <p className="rounded-2xl bg-white p-4">“한식 행사에 가족과 참석, 김치에 관심 많음. 다음 쿠킹 클래스 초청” ★★★★★</p>
+            <p className="leading-7 text-slate-700">이런 기록이 쌓이면 누가 진짜 핵심인지, 누구에게 뭘 제안하면 되는지, 담당자가 바뀌어도 관계가 끊기지 않아요.</p>
+          </div>
+        </article>
+        <article className="rounded-3xl bg-violet-50 p-6">
+          <h2 className="text-2xl font-black">인맥 지도, 이렇게 써요</h2>
+          <ul className="mt-3 list-disc space-y-2 pl-5 leading-7 text-slate-700">
+            <li>기관을 누르면 그 기관 핵심 인사가 보여요.</li>
+            <li>연결 경로 찾기로 “누구를 통하면 닿는지” 확인해요.</li>
+            <li>AI 분석이 소개하면 좋을 쌍과 챙길 사람을 알려줘요.</li>
+            <li>약력·기사가 쌓일수록 연결선이 늘어나요.</li>
+          </ul>
+        </article>
+        <article className="rounded-3xl bg-amber-50 p-6">
+          <h2 className="text-2xl font-black">자동으로 채워지는 것들</h2>
+          <ul className="mt-3 list-disc space-y-2 pl-5 leading-7 text-slate-700">
+            <li>얼굴 사진, 현재 직책, 약력, 최근 기사·활동</li>
+            <li>인플루언서 팔로워 수</li>
+            <li>네트워킹 단서와 관심사</li>
+            <li>중복 후보 정리와 핵심 인사 추천</li>
+          </ul>
+        </article>
+      </section>
+
+      <section className="rounded-3xl border border-slate-200 bg-white p-6">
+        <h2 className="text-2xl font-black">자주 묻는 것</h2>
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
+          {[
+            ["로그인은요?", "@kccbrazil.com.br 이메일만 돼요. 처음이면 회원가입 후 메일 링크를 누르세요. 한 번 로그인하면 자동 로그인돼요."],
+            ["내 담당자는요?", "왼쪽 담당자별 관리에서 내 이름을 누르면 내가 맡은 사람만 보여요. 명함을 등록하면 자동으로 내 담당이 돼요."],
+            ["행사 참석 체크는요?", "행사 화면에서 참석·불참·예정을 눌러요. 현장에서 휴대폰으로 바로 돼요."],
+            ["사진·약력이 없어요", "자동 수집으로 계속 채워져요. 급하면 상세 화면에서 직접 올릴 수도 있어요."],
+          ].map(([q, a]) => (
+            <div key={q} className="rounded-2xl bg-slate-50 p-4"><div className="font-bold">{q}</div><p className="mt-1 leading-6 text-slate-600">{a}</p></div>
+          ))}
+        </div>
+      </section>
     </main>
   );
 }
