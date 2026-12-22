@@ -172,6 +172,8 @@ export type ContactListItem = {
   averageRating: number | null;
   lastTouchAt: string;
   nextAction: string;
+  coreScore: number;
+  coreReasons: string[];
   sourceType: string;
   contactStatus: string;
   events: string[];
@@ -687,7 +689,21 @@ function buildContactListItems(dataset: Dataset) {
               : !contact.owner_staff_id
                 ? "담당자 지정하기"
                 : "다음 행사 초청 후보로 검토";
+        const coreReasons: string[] = [];
+        let coreScore = relationshipScore;
+        if (contact.cooperation_level) coreReasons.push(`협력도 ${contact.cooperation_level}`);
+        if ((contactEventsMap.get(contact.id) ?? []).length) coreReasons.push(`행사 ${(contactEventsMap.get(contact.id) ?? []).length}회`);
+        if (comments.length) coreReasons.push(`코멘트 ${comments.length}개`);
+        if (averageRating) coreReasons.push(`평균 별점 ${averageRating.toFixed(1)}`);
+        if (contact.is_media) { coreScore += 8; coreReasons.push("언론"); }
+        if (contact.is_influencer) { coreScore += 8; coreReasons.push("인플루언서"); }
+        if ((contact.followers_count ?? 0) >= 100000) { coreScore += 10; coreReasons.push("팔로워 10만+"); }
+        else if ((contact.followers_count ?? 0) >= 10000) { coreScore += 5; coreReasons.push("팔로워 1만+"); }
+        if (contact.email) coreScore += 3;
+        if (contact.phone) coreScore += 3;
         return {
+          coreScore,
+          coreReasons,
           relationshipScore,
           commentCount: comments.length,
           averageRating,
@@ -1197,19 +1213,8 @@ export async function getDashboardInsights() {
       .sort((a, b) => b.relationshipScore - a.relationshipScore)
       .slice(0, 6),
     coreContacts: [...contacts]
-      .map((contact) => ({
-        contact,
-        score:
-          (contact.cooperationLevel === "★★★" ? 50 : contact.cooperationLevel === "★★" ? 30 : contact.cooperationLevel === "★" ? 15 : 0) +
-          contact.events.length * 5 +
-          (contact.isMedia ? 8 : 0) +
-          (contact.isInfluencer ? 8 : 0) +
-          (contact.email ? 3 : 0) +
-          (contact.phone ? 3 : 0),
-      }))
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 10)
-      .map(({ contact }) => contact),
+      .sort((a, b) => b.coreScore - a.coreScore)
+      .slice(0, 10),
     duplicateCount: duplicates.length,
   } as DashboardInsights & { duplicateCount: number };
 }

@@ -205,7 +205,14 @@ export default async function Home() {
 
         <article className="rounded-3xl border border-violet-200 bg-violet-50 p-6 shadow-sm">
           <h2 className="text-xl font-semibold text-slate-950">내년 행사 핵심 인사 추천</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">협력도, 행사 참석 이력, 언론·인플루언서 여부를 합쳐 우선순위를 매겼어요.</p>
+          <details className="mt-2 text-sm leading-6 text-slate-600">
+            <summary className="cursor-pointer font-medium text-violet-700">추천 기준 보기</summary>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              <li>관계 점수: 협력도 별점, 행사 참석 횟수, 담당자 코멘트와 평균 별점, 최근 접촉 여부</li>
+              <li>추가 점수: 언론·인플루언서 +8, 팔로워 10만 이상 +10 (1만 이상 +5), 이메일·전화 보유 각 +3</li>
+              <li>각 사람을 누르면 상세에서 행사 이력과 코멘트를 확인할 수 있어요</li>
+            </ul>
+          </details>
           <div className="mt-5 space-y-2">
             {insights.coreContacts.slice(0, 6).map((contact, index) => (
               <Link key={contact.id} href={`/cards/${contact.id}`} className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm transition hover:bg-violet-100">
@@ -214,6 +221,7 @@ export default async function Home() {
                 <span className="flex-1">
                   <span className="block font-semibold text-slate-950">{contact.name}</span>
                   <span className="block text-xs text-slate-500">{contact.company || "기관 미상"} · 행사 {contact.events.length}회 · 담당 {contact.ownerStaff || "미지정"}</span>
+                  <span className="mt-1 block text-xs text-violet-700">추천 점수 {contact.coreScore} · {contact.coreReasons.join(" · ")}</span>
                 </span>
                 {contact.cooperationLevel ? <span className="text-rose-600">{contact.cooperationLevel}</span> : null}
               </Link>
