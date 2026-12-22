@@ -30,6 +30,22 @@ export default async function NetworkPage() {
     });
   });
 
+  // 약력·기사에서 수집한 네트워킹 단서를 연결선으로 변환
+  topPeople.forEach((c) => {
+    const clue = `${c.networkClues} ${c.recentActivity} ${c.collaborationNotes}`.toLowerCase();
+    if (!clue.trim()) return;
+    topCompanies.forEach(([name]) => {
+      if (name !== c.company && clue.includes(name.toLowerCase())) {
+        edges.push({ a: c.id, b: `company:${name}`, weight: 1 });
+      }
+    });
+    topPeople.forEach((other) => {
+      if (other.id !== c.id && other.name.length > 3 && clue.includes(other.name.toLowerCase())) {
+        edges.push({ a: c.id, b: other.id, weight: 1 });
+      }
+    });
+  });
+
   const degree = new Map<string, number>();
   edges.forEach((e) => { degree.set(e.a, (degree.get(e.a) ?? 0) + 1); degree.set(e.b, (degree.get(e.b) ?? 0) + 1); });
   const bridges = [...topPeople].sort((a, b) => (degree.get(b.id) ?? 0) - (degree.get(a.id) ?? 0)).slice(0, 5);
