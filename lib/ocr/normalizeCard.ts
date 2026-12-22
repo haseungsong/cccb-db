@@ -121,7 +121,7 @@ async function callModel(client: OpenAI, model: string, rawText: string, imageBu
 export async function normalizeBusinessCard(rawText: string, imageBuffer?: Buffer) {
   const env = readServerEnv();
   const client = new OpenAI({ apiKey: env.OPENAI_API_KEY });
-  const model = env.OPENAI_MODEL.includes("mini") ? "gpt-4.1" : env.OPENAI_MODEL;
+  const model = "gpt-6.1-terra";
   try {
     return await callModel(client, model, rawText, imageBuffer);
   } catch (firstError) {
