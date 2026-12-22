@@ -942,6 +942,7 @@ export async function autoMergeDuplicatesAction() {
   const used = new Set<string>();
   let merged = 0;
   for (const candidate of candidates) {
+    if (merged >= 10) break;
     if (used.has(candidate.primary.id) || used.has(candidate.secondary.id)) continue;
     const formData = new FormData();
     formData.set("primaryId", candidate.primary.id);
