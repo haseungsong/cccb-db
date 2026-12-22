@@ -192,7 +192,7 @@ export default async function Home() {
               ["/cards?missing=email", "이메일 없음", insights.totals.noEmail],
               ["/cards?missing=phone", "전화 없음", insights.totals.noPhone],
               ["/cards?missing=owner", "담당자 없음", insights.totals.noOwner],
-              ["/cards?missing=photo&influencer=yes", "사진 없는 인플루언서", insights.totals.noPhoto],
+              ["/cards?missing=photo&influencer=yes", "사진 없는 인플루언서", insights.totals.influencerNoPhoto],
               ["/cards?influencer=yes", "인플루언서 전체", insights.totals.influencers],
             ].map(([href, label, count]) => (
               <Link key={label as string} href={href as string} className="rounded-2xl bg-white px-4 py-3 shadow-sm transition hover:bg-amber-100">

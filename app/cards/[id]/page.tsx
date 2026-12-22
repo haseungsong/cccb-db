@@ -156,6 +156,24 @@ export default async function CardDetailPage({
         </section>
       ) : null}
 
+      {contact.profileSummary || contact.currentRole || contact.recentActivity ? (
+        <section className="rounded-3xl border border-cyan-200 bg-cyan-50 p-6 shadow-sm">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-lg font-semibold text-slate-950">프로필 · 약력</h2>
+            {contact.enrichedAt ? (
+              <span className="text-xs text-slate-500">{new Date(contact.enrichedAt).toLocaleDateString("ko-KR")} 기준 업데이트</span>
+            ) : null}
+          </div>
+          <div className="mt-4 space-y-3 text-sm leading-6 text-slate-800">
+            {contact.currentRole ? <p><strong>현재:</strong> {contact.currentRole}</p> : null}
+            {contact.profileSummary ? <p>{contact.profileSummary}</p> : null}
+            {contact.recentActivity ? <p><strong>최근 활동:</strong> {contact.recentActivity}</p> : null}
+            {contact.collaborationNotes ? <p><strong>협업 포인트:</strong> {contact.collaborationNotes}</p> : null}
+            {contact.enrichmentSources ? <p className="text-xs text-slate-500">출처: {contact.enrichmentSources}</p> : null}
+          </div>
+        </section>
+      ) : null}
+
       <section className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
         <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
           <h2 className="text-lg font-semibold text-slate-950">연락처 정보</h2>

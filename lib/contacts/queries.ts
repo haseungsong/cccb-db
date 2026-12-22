@@ -43,6 +43,12 @@ type ContactRow = {
   instagram_handle: string | null;
   followers_count: number | null;
   followers_updated_at: string | null;
+  profile_summary: string | null;
+  current_role: string | null;
+  recent_activity: string | null;
+  collaboration_notes: string | null;
+  enrichment_sources: string | null;
+  enriched_at: string | null;
   contact_status: string;
   primary_source_type: string;
   created_at: string;
@@ -155,6 +161,12 @@ export type ContactListItem = {
   instagramHandle: string;
   followersCount: number | null;
   followersUpdatedAt: string;
+  profileSummary: string;
+  currentRole: string;
+  recentActivity: string;
+  collaborationNotes: string;
+  enrichmentSources: string;
+  enrichedAt: string;
   sourceType: string;
   contactStatus: string;
   events: string[];
@@ -251,6 +263,7 @@ export type DashboardInsights = {
     noPhone: number;
     noPhoto: number;
     withPhoto: number;
+    influencerNoPhoto: number;
   };
   topCategories: Array<{ label: string; count: number }>;
   topOwners: Array<{ label: string; count: number }>;
@@ -399,7 +412,7 @@ async function loadContactDataset() {
     supabase
       .from("contacts")
       .select(
-        "id, name, company, job_title, email, phone, website, address, city, country, cooperation_level, category_id, owner_staff_id, is_influencer, is_media, instagram_handle, followers_count, followers_updated_at, contact_status, primary_source_type, created_at, updated_at",
+        "id, name, company, job_title, email, phone, website, address, city, country, cooperation_level, category_id, owner_staff_id, is_influencer, is_media, instagram_handle, followers_count, followers_updated_at, profile_summary, current_role, recent_activity, collaboration_notes, enrichment_sources, enriched_at, contact_status, primary_source_type, created_at, updated_at",
       )
       .order("updated_at", { ascending: false })
       .range(from, to),
@@ -413,7 +426,7 @@ async function loadContactDataset() {
         supabase
           .from("contacts")
           .select(
-            "id, name, company, job_title, email, phone, website, address, city, country, category_id, owner_staff_id, is_influencer, is_media, instagram_handle, followers_count, followers_updated_at, contact_status, primary_source_type, created_at, updated_at",
+            "id, name, company, job_title, email, phone, website, address, city, country, category_id, owner_staff_id, is_influencer, is_media, instagram_handle, followers_count, followers_updated_at, profile_summary, current_role, recent_activity, collaboration_notes, enrichment_sources, enriched_at, contact_status, primary_source_type, created_at, updated_at",
           )
           .order("updated_at", { ascending: false })
           .range(from, to),
@@ -611,6 +624,12 @@ function buildContactListItems(dataset: Dataset) {
       instagramHandle: contact.instagram_handle ?? "",
       followersCount: contact.followers_count,
       followersUpdatedAt: contact.followers_updated_at ?? "",
+      profileSummary: contact.profile_summary ?? "",
+      currentRole: contact.current_role ?? "",
+      recentActivity: contact.recent_activity ?? "",
+      collaborationNotes: contact.collaboration_notes ?? "",
+      enrichmentSources: contact.enrichment_sources ?? "",
+      enrichedAt: contact.enriched_at ?? "",
       sourceType: contact.primary_source_type,
       contactStatus: contact.contact_status,
       events: Array.from(new Set(events)),
@@ -1097,6 +1116,7 @@ export async function getDashboardInsights() {
       noPhone: contacts.filter((contact) => !contact.phone).length,
       noPhoto: contacts.filter((contact) => !contact.hasProfileImage).length,
       withPhoto: contacts.filter((contact) => contact.hasProfileImage).length,
+      influencerNoPhoto: contacts.filter((contact) => contact.isInfluencer && !contact.hasProfileImage).length,
     },
     topCategories: countByLabel(contacts.map((contact) => contact.category)),
     topOwners: countByLabel(contacts.map((contact) => contact.ownerStaff)),
