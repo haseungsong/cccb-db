@@ -139,6 +139,7 @@ export type ContactSearchFilters = {
   media?: string;
   hasCard?: string;
   hasPhoto?: string;
+  hasPhone?: string;
   status?: string;
   cooperation?: string;
   missing?: string;
@@ -820,6 +821,10 @@ function applyContactFilters(
     }
 
     if (!matchesToggle(contact.hasBusinessCard, filters.hasCard)) {
+      return false;
+    }
+
+    if (!matchesToggle(Boolean(contact.phone), filters.hasPhone)) {
       return false;
     }
 

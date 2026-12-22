@@ -12,6 +12,7 @@ type RawSearchParams = {
   media?: string;
   hasCard?: string;
   hasPhoto?: string;
+  hasPhone?: string;
   status?: string;
   cooperation?: string;
   missing?: string;
@@ -33,6 +34,7 @@ export function normalizeContactSearchFilters(params: RawSearchParams): ContactS
     media: normalizeFilterValue(params.media),
     hasCard: normalizeFilterValue(params.hasCard),
     hasPhoto: normalizeFilterValue(params.hasPhoto),
+    hasPhone: normalizeFilterValue(params.hasPhone),
     status: normalizeFilterValue(params.status),
     cooperation:
       normalizeFilterValue(params.cooperation) === "all"
@@ -59,6 +61,7 @@ export function buildContactSearchParams(filters: ContactSearchFilters) {
     "media",
     "hasCard",
     "hasPhoto",
+    "hasPhone",
     "status",
     "cooperation",
     "missing",
@@ -87,6 +90,7 @@ export function getFilterSummary(filters: ContactSearchFilters) {
     ["언론", filters.media !== "all" ? filters.media : undefined],
     ["명함", filters.hasCard !== "all" ? filters.hasCard : undefined],
     ["사진", filters.hasPhoto !== "all" ? filters.hasPhoto : undefined],
+    ["전화", filters.hasPhone !== "all" ? filters.hasPhone : undefined],
     ["협력 수위", filters.cooperation !== "all" ? filters.cooperation : undefined],
   ];
 

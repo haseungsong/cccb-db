@@ -54,10 +54,11 @@ export default async function CardsPage({
     { name: "cooperation", label: "협력 수위", options: ["all", ...(facets.cooperationLevels ?? [])] },
   ];
   const quickChips: Array<[string, string, boolean]> = [
-    ["전체", "/cards", !params.influencer && !params.media && !params.missing && !params.hasPhoto],
+    ["전체", "/cards", !params.influencer && !params.media && !params.missing && !params.hasPhoto && !params.hasPhone],
     ["인플루언서", "/cards?influencer=yes", params.influencer === "yes"],
     ["언론", "/cards?media=yes", params.media === "yes"],
     ["사진 있음", "/cards?hasPhoto=yes", params.hasPhoto === "yes"],
+    ["전화 있음", "/cards?hasPhone=yes", params.hasPhone === "yes"],
     ["담당자 없음", "/cards?missing=owner", params.missing === "owner"],
     ["이메일 없음", "/cards?missing=email", params.missing === "email"],
     ["사진 없음", "/cards?missing=photo", params.missing === "photo"],
