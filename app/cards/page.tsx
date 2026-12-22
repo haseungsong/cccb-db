@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SearchAutocomplete } from "@/app/_components/search-autocomplete";
 import { bulkAssignOwnerAction, sendContactExportEmailAction } from "@/app/actions";
 import { ContactAvatar } from "@/app/_components/contact-avatar";
-import { CopyEmailsButton } from "@/app/_components/copy-emails-button";
+import { SelectionBar } from "@/app/_components/selection-bar";
 import { formatFollowers } from "@/lib/contacts/instagram";
 import { getContactFormOptions, getSearchableContacts, getSearchFacets, signContactPhotos } from "@/lib/contacts/queries";
 import { buildContactSearchParams, normalizeContactSearchFilters } from "@/lib/contacts/search";
@@ -54,11 +54,10 @@ export default async function CardsPage({
     { name: "cooperation", label: "협력 수위", options: ["all", ...(facets.cooperationLevels ?? [])] },
   ];
   const quickChips: Array<[string, string, boolean]> = [
-    ["전체", "/cards", !params.influencer && !params.media && !params.missing && !params.hasPhoto && !params.hasPhone],
+    ["전체", "/cards", !params.influencer && !params.media && !params.missing && !params.hasPhoto],
     ["인플루언서", "/cards?influencer=yes", params.influencer === "yes"],
     ["언론", "/cards?media=yes", params.media === "yes"],
     ["사진 있음", "/cards?hasPhoto=yes", params.hasPhoto === "yes"],
-    ["전화 있음", "/cards?hasPhone=yes", params.hasPhone === "yes"],
     ["담당자 없음", "/cards?missing=owner", params.missing === "owner"],
     ["이메일 없음", "/cards?missing=email", params.missing === "email"],
     ["사진 없음", "/cards?missing=photo", params.missing === "photo"],
@@ -72,7 +71,7 @@ export default async function CardsPage({
           <span className="rounded-full bg-cyan-50 px-3 py-1 text-sm font-bold text-cyan-800">
             {contacts.length.toLocaleString()}명
           </span>
-          <span className="text-xs text-slate-500">핵심 인사 순으로 정렬</span>
+          <span className="text-xs text-slate-500">핵심 인사 순으로 정렬 · 카드 오른쪽 위 체크해서 선택 작업</span>
           <div className="ml-auto flex flex-wrap gap-2">
             <Link href="/cards/new" className="rounded-full border border-cyan-300 bg-cyan-50 px-4 py-2 text-sm font-semibold text-cyan-900">
               연락처 추가
@@ -157,7 +156,6 @@ export default async function CardsPage({
             </Link>
           ))}
           <span className="mx-1 hidden h-5 w-px bg-slate-200 sm:block" />
-          <CopyEmailsButton emails={contacts.map((c) => c.email)} />
           <Link
             href={`/broadcasts?${exportParams.toString()}`}
             className="rounded-full bg-slate-100 px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-200"
@@ -230,12 +228,22 @@ export default async function CardsPage({
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         {visible.map((contact) => (
+          <div key={contact.id} className="relative">
+            <label className="absolute right-3 top-3 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/90 shadow ring-1 ring-slate-200">
+              <input
+                type="checkbox"
+                data-contact-select
+                data-email={contact.email}
+                value={contact.id}
+                aria-label={`${contact.name} 선택`}
+                className="h-4 w-4 accent-cyan-700"
+              />
+            </label>
           <Link
-            key={contact.id}
             href={`/cards/${contact.id}`}
-            className="group rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-cyan-300 hover:shadow-md"
+            className="group block h-full rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-cyan-300 hover:shadow-md"
           >
-            <div className="flex items-start gap-3">
+            <div className="flex items-start gap-3 pr-9">
               <ContactAvatar name={contact.name} photoUrl={contact.photoUrl} />
               <div className="min-w-0 flex-1">
                 <h2 className="truncate text-lg font-bold text-slate-950 group-hover:text-cyan-800">
@@ -302,8 +310,10 @@ export default async function CardsPage({
               ) : null}
             </div>
           </Link>
+          </div>
         ))}
       </section>
+      <SelectionBar owners={formOptions.owners} />
 
       {contacts.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
