@@ -214,11 +214,11 @@ export async function sendCodeAction(formData: FormData) {
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { shouldCreateUser: true, emailRedirectTo: "https://cccb-db.vercel.app/auth", data: { display_name: displayName } },
+    options: { shouldCreateUser: true, emailRedirectTo: "https://cccb-db.vercel.app/auth/callback", data: { display_name: displayName } },
   });
   if (error) redirectWithAuthError("login", error.message);
   await ensureStaffMember(displayName, email);
-  redirect(`/auth?mode=code&email=${encodeURIComponent(email)}&name=${encodeURIComponent(displayName)}`);
+  redirect(`/auth?mode=sent&email=${encodeURIComponent(email)}`);
 }
 
 export async function verifyCodeAction(formData: FormData) {
