@@ -76,7 +76,7 @@ export default async function CardsPage({
             <Link href="/cards/new" className="rounded-full border border-cyan-300 bg-cyan-50 px-4 py-2 text-sm font-semibold text-cyan-900">
               연락처 추가
             </Link>
-            <a href={exportHref} className="rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white">
+            <a href={exportHref} className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900">
               CSV 다운로드
             </a>
           </div>
