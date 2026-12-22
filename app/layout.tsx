@@ -4,6 +4,7 @@ import Link from "next/link";
 import { signOutAction } from "@/app/auth/actions";
 import { getOptionalActorContext } from "@/lib/auth/actor";
 import { PwaRegister } from "@/app/_components/pwa-register";
+import { BottomNav, SidebarNav } from "@/app/_components/nav-links";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -94,19 +95,7 @@ export default async function RootLayout({
               <span className="block text-base font-bold tracking-tight text-slate-950">CCCB Contact Hub</span>
               <span className="text-xs text-slate-500">문화원 통합 명함 DB</span>
             </Link>
-            <nav className="mt-8 flex flex-col gap-1 text-sm font-medium text-slate-700">
-              <Link href="/" className="rounded-xl px-3 py-2.5 hover:bg-slate-100">홈</Link>
-              <Link href="/cards" className="rounded-xl px-3 py-2.5 hover:bg-slate-100">연락처</Link>
-              <Link href="/upload" className="rounded-xl bg-cyan-600 px-3 py-2.5 font-semibold text-white hover:bg-cyan-700">명함 등록 (OCR)</Link>
-              <Link href="/events" className="rounded-xl px-3 py-2.5 hover:bg-slate-100">행사</Link>
-              <div className="mt-4 px-3 text-xs font-semibold uppercase tracking-wide text-slate-400">관리</div>
-              <Link href="/cards/new" className="rounded-xl px-3 py-2 hover:bg-slate-100">수동 등록</Link>
-              <Link href="/review" className="rounded-xl px-3 py-2 hover:bg-slate-100">검수·중복</Link>
-              <Link href="/broadcasts" className="rounded-xl px-3 py-2 hover:bg-slate-100">발송</Link>
-              <Link href="/insights" className="rounded-xl px-3 py-2 hover:bg-slate-100">인사이트</Link>
-              <Link href="/import" className="rounded-xl px-3 py-2 hover:bg-slate-100">엑셀 가져오기</Link>
-              <Link href="/import-photos" className="rounded-xl px-3 py-2 hover:bg-slate-100">사진 일괄 등록</Link>
-            </nav>
+            <SidebarNav />
             <div className="mt-auto border-t border-slate-200 pt-4 text-sm">
               <div className="px-2 font-semibold text-slate-950">{actor.displayName}</div>
               {actor.teamName ? <div className="px-2 text-xs text-slate-500">{actor.teamName}</div> : null}
@@ -119,12 +108,7 @@ export default async function RootLayout({
         <div className="flex min-h-[calc(100vh-73px)] flex-col pb-20 lg:min-h-screen lg:pb-0 lg:pl-60">{children}</div>
         <PwaRegister />
         {actor ? (
-          <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-slate-200 bg-white/95 text-center text-xs font-semibold text-slate-700 backdrop-blur lg:hidden">
-            <Link href="/" className="py-3">홈</Link>
-            <Link href="/cards" className="py-3">연락처</Link>
-            <Link href="/upload" className="py-3 text-cyan-700">명함 등록</Link>
-            <Link href="/events" className="py-3">행사</Link>
-          </nav>
+          <BottomNav />
         ) : null}
       </body>
     </html>
