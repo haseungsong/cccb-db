@@ -112,6 +112,7 @@ export default function UploadPage() {
   const issueCount = useMemo(() => items.filter((item) => item.issues.length > 0).length, [items]);
 
   const [qualityWarning, setQualityWarning] = useState("");
+  const [pairMode, setPairMode] = useState(true);
 
   async function checkBlur(file: File) {
     try {
@@ -171,6 +172,7 @@ export default function UploadPage() {
       const formData = new FormData();
       formData.append("step", "analyze");
       formData.append("uploadBatchLabel", uploadBatchLabel.trim());
+      formData.append("pairMode", pairMode ? "1" : "0");
       selectedFiles.forEach(({ file }) => formData.append("files", file));
 
       const response = await fetch("/api/cards/upload", {
@@ -350,8 +352,14 @@ export default function UploadPage() {
             />
           </label>
 
+          <label className="mt-4 flex cursor-pointer items-center gap-3 rounded-2xl border border-cyan-200 bg-cyan-50 px-4 py-3 text-sm font-semibold text-cyan-950">
+            <input type="checkbox" checked={pairMode} onChange={(event) => setPairMode(event.target.checked)} className="h-5 w-5 accent-cyan-600" />
+            앞뒤면을 한 명함으로 합치기 (앞면, 뒷면 순서로 찍어주세요)
+          </label>
+
           <div className="mt-4 rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-700">
             선택된 파일: {selectedFiles.length > 0 ? `${selectedFiles.length}장` : "없음"}
+            {pairMode && selectedFiles.length > 0 ? ` · 명함 ${Math.ceil(selectedFiles.length / 2)}개로 합쳐져요` : ""}
           </div>
 
           {selectedFiles.length > 0 ? (

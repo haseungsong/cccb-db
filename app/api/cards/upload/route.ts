@@ -515,9 +515,37 @@ export async function POST(request: Request) {
     }
   }
 
+  const pairMode = readText(formData, "pairMode") === "1";
+  const mergedItems: AnalysisItem[] = [];
+  if (pairMode) {
+    for (let i = 0; i < items.length; i += 2) {
+      const front = items[i];
+      const back = items[i + 1];
+      if (!back) { mergedItems.push(front); continue; }
+      const normalized = { ...front.normalized };
+      for (const key of Object.keys(normalized) as (keyof typeof normalized)[]) {
+        if (!normalized[key] && back.normalized[key]) {
+          (normalized as Record<string, unknown>)[key] = back.normalized[key];
+        }
+      }
+      if (back.normalized.notes && back.normalized.notes !== normalized.notes) {
+        normalized.notes = [normalized.notes, back.normalized.notes].filter(Boolean).join(" / ");
+      }
+      mergedItems.push({
+        ...front,
+        fileName: `${front.fileName} + ${back.fileName}`,
+        rawText: `[앞면]\n${front.rawText}\n\n[뒷면]\n${back.rawText}`,
+        normalized,
+        mergeSuggestion: buildMergeSuggestion(normalized, candidates),
+      });
+    }
+  } else {
+    mergedItems.push(...items);
+  }
+
   return NextResponse.json({
     ok: true,
-    message: `${items.length}장의 명함 분석을 완료했습니다. 저장 전에 내용을 한 번 더 확인해 주세요.`,
-    items,
+    message: `${mergedItems.length}개의 명함 분석을 완료했습니다. 저장 전에 내용을 한 번 더 확인해 주세요.`,
+    items: mergedItems,
   });
 }
