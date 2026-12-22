@@ -15,7 +15,7 @@ export default function HelpPage() {
         <p className="mt-4 max-w-2xl text-base leading-7 text-slate-300">사진·약력·최근 기사·팔로워는 자동으로 채워져요. 여러분은 명함 찍기와 행사 후 한 줄 코멘트만 하면 돼요.</p>
         <div className="mt-6 flex flex-wrap gap-2">
           <Link href="/upload" className="rounded-full bg-cyan-500 px-5 py-3 font-bold">명함 등록하기</Link>
-          <Link href="/network" className="rounded-full bg-amber-400 px-5 py-3 font-bold text-slate-950">인맥 지도 보기</Link>
+          <Link href="/network" style={{ color: "#0f172a" }} className="rounded-full bg-amber-400 px-5 py-3 font-bold">인맥 지도 보기</Link>
           <Link href="/cards" className="rounded-full border border-white/40 px-5 py-3 font-bold">연락처 보기</Link>
         </div>
       </section>
