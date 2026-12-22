@@ -884,3 +884,33 @@ export async function addContactCommentAction(formData: FormData) {
   revalidatePath(`/cards/${contactId}`);
   redirect(`/cards/${contactId}#history`);
 }
+
+export async function createEventFollowupsAction(formData: FormData) {
+  const actor = await requireActorContext();
+  const eventId = getText(formData, "eventId");
+  const supabase = createSupabaseAdminClient();
+  const { data: event } = await supabase.from("events").select("name, event_date").eq("id", eventId).single();
+  const { data: links } = await supabase.from("contact_events").select("contact_id").eq("event_id", eventId);
+  const base = event?.event_date ? new Date(event.event_date) : new Date();
+  const steps = [
+    { days: 1, summary: "감사 인사 보내기" },
+    { days: 7, summary: "행사 자료·사진 공유하기" },
+    { days: 30, summary: "협업 제안 검토하기" },
+  ];
+  const rows = (links ?? []).flatMap((link) =>
+    steps.map((step) => ({
+      contact_id: link.contact_id,
+      channel: "email",
+      status: "planned",
+      summary: `${event?.name ?? "행사"} 후속: ${step.summary}`,
+      owner_label: actor.displayName,
+      next_follow_up_at: new Date(base.getTime() + step.days * 86400000).toISOString(),
+    })),
+  );
+  if (rows.length > 0) {
+    const { error } = await supabase.from("contact_followups").insert(rows);
+    if (error && !isMissingTableError(error)) throw error;
+  }
+  revalidatePath("/events");
+  redirect(`/events?followups=${rows.length}`);
+}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { addContactToEventAction, createEventAction } from "@/app/actions";
+import { addContactToEventAction, createEventAction, createEventFollowupsAction } from "@/app/actions";
 import {
   getEventsOverview,
   getSearchableContacts,
@@ -153,7 +153,13 @@ export default async function EventsPage() {
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap gap-4 text-sm text-slate-600">
+              <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-slate-600">
+                <form action={createEventFollowupsAction}>
+                  <input type="hidden" name="eventId" value={event.id} />
+                  <button type="submit" className="rounded-full bg-cyan-600 px-4 py-2 text-xs font-semibold text-white">
+                    후속 연락 일정 만들기 (1일·7일·30일)
+                  </button>
+                </form>
                 <span>참가자 {event.attendeeCount}명</span>
                 <span>참석 완료 {event.attendedCount}명</span>
                 <span>초청 상태 미기입 {event.invitePendingCount}명</span>

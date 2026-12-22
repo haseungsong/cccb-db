@@ -327,6 +327,11 @@ export default async function CardsPage({
                     #{tag}
                   </span>
                 ))}
+                {contact.relationshipScore >= 30 ? (
+                  <span className="rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-700">
+                    관계 점수 {contact.relationshipScore}
+                  </span>
+                ) : null}
                 {contact.cooperationLevel ? (
                   <span className="rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-800">
                     문화원 협력 {contact.cooperationLevel}

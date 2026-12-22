@@ -285,7 +285,7 @@ export default async function CardDetailPage({
         <article id="history" className="rounded-3xl border border-rose-200 bg-rose-50 p-6 shadow-sm lg:col-span-2">
           <h2 className="text-lg font-semibold text-slate-950">관계 히스토리 · 담당자 코멘트</h2>
           <p className="mt-1 text-sm text-slate-600">
-            행사 참석 {contact.eventLinks.length}회 · 코멘트 {comments.length}개
+            관계 점수 {contact.relationshipScore} · 행사 참석 {contact.eventLinks.length}회 · 코멘트 {comments.length}개 · 다음 액션: {contact.nextAction}
             {comments.some((c) => c.rating)
               ? ` · 평균 별점 ${(comments.filter((c) => c.rating).reduce((sum, c) => sum + (c.rating ?? 0), 0) / comments.filter((c) => c.rating).length).toFixed(1)}`
               : ""}

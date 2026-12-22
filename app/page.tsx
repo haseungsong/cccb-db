@@ -219,6 +219,19 @@ export default async function Home() {
               </Link>
             ))}
           </div>
+          {insights.staleCoreContacts.length > 0 ? (
+            <div className="mt-5 rounded-2xl bg-white p-4">
+              <h3 className="text-sm font-bold text-rose-700">오래 연락 없는 핵심 인사</h3>
+              <div className="mt-2 space-y-1 text-sm">
+                {insights.staleCoreContacts.map((contact) => (
+                  <Link key={contact.id} href={`/cards/${contact.id}`} className="flex justify-between rounded-xl px-2 py-1.5 hover:bg-rose-50">
+                    <span className="font-medium text-slate-900">{contact.name}</span>
+                    <span className="text-slate-500">관계 점수 {contact.relationshipScore}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ) : null}
         </article>
       </section>
 

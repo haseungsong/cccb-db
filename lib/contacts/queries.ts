@@ -167,6 +167,11 @@ export type ContactListItem = {
   collaborationNotes: string;
   enrichmentSources: string;
   enrichedAt: string;
+  relationshipScore: number;
+  commentCount: number;
+  averageRating: number | null;
+  lastTouchAt: string;
+  nextAction: string;
   sourceType: string;
   contactStatus: string;
   events: string[];
@@ -271,6 +276,7 @@ export type DashboardInsights = {
   topTags: Array<{ label: string; count: number }>;
   recentContacts: ContactListItem[];
   coreContacts: ContactListItem[];
+  staleCoreContacts: ContactListItem[];
 };
 
 export type ContactSearchSuggestion = {
@@ -444,6 +450,7 @@ async function loadContactDataset() {
     tagsResult,
     contactTagsResult,
     eventTagsResult,
+    commentsResult,
   ] = await Promise.all([
     supabase.from("categories").select("id, name").order("sort_order", { ascending: true }),
     supabase.from("staff_members").select("id, name").order("name", { ascending: true }),
@@ -478,6 +485,10 @@ async function loadContactDataset() {
       supabase.from("contact_tags").select("contact_id, tag_id").range(from, to),
     ),
     supabase.from("event_tags").select("event_id, tag_id"),
+    supabase
+      .from("contact_comments")
+      .select("contact_id, rating, created_at")
+      .order("created_at", { ascending: false }),
   ]);
 
   if (contactsResult.error) throw contactsResult.error;
@@ -515,6 +526,11 @@ async function loadContactDataset() {
     eventTags: (
       isMissingTableError(eventTagsResult.error) ? [] : (eventTagsResult.data ?? [])
     ) as EventTagRow[],
+    comments: (commentsResult.error ? [] : (commentsResult.data ?? [])) as Array<{
+      contact_id: string;
+      rating: number | null;
+      created_at: string;
+    }>,
   };
 }
 
@@ -528,6 +544,10 @@ function buildContactListItems(dataset: Dataset) {
   const businessCardsMap = new Map<string, BusinessCardRow[]>();
   const contactImagesMap = new Map<string, ContactImageRow[]>();
   const contactTagsMap = new Map<string, string[]>();
+  const commentsMap = new Map<string, Array<{ rating: number | null; created_at: string }>>();
+  dataset.comments.forEach((row) => {
+    commentsMap.set(row.contact_id, [...(commentsMap.get(row.contact_id) ?? []), row]);
+  });
 
   dataset.contactEvents.forEach((row) => {
     contactEventsMap.set(row.contact_id, [...(contactEventsMap.get(row.contact_id) ?? []), row]);
@@ -630,6 +650,51 @@ function buildContactListItems(dataset: Dataset) {
       collaborationNotes: contact.collaboration_notes ?? "",
       enrichmentSources: contact.enrichment_sources ?? "",
       enrichedAt: contact.enriched_at ?? "",
+      ...(() => {
+        const comments = commentsMap.get(contact.id) ?? [];
+        const ratings = comments.filter((c) => c.rating).map((c) => c.rating as number);
+        const averageRating = ratings.length
+          ? ratings.reduce((a, b) => a + b, 0) / ratings.length
+          : null;
+        const eventDates = (contactEventsMap.get(contact.id) ?? [])
+          .map((row) => eventMap.get(row.event_id)?.event_date ?? "")
+          .filter(Boolean)
+          .sort();
+        const lastTouchAt =
+          [comments[0]?.created_at ?? "", eventDates[eventDates.length - 1] ?? ""]
+            .filter(Boolean)
+            .sort()
+            .pop() ?? "";
+        const daysSinceTouch = lastTouchAt
+          ? Math.floor((Date.now() - new Date(lastTouchAt).getTime()) / 86400000)
+          : 9999;
+        const relationshipScore = Math.min(
+          100,
+          Math.round(
+            (contact.cooperation_level === "★★★" ? 30 : contact.cooperation_level === "★★" ? 20 : contact.cooperation_level === "★" ? 10 : 0) +
+              Math.min(30, (contactEventsMap.get(contact.id) ?? []).length * 6) +
+              Math.min(20, comments.length * 5) +
+              (averageRating ? averageRating * 4 : 0) +
+              (daysSinceTouch <= 90 ? 10 : daysSinceTouch <= 365 ? 5 : 0),
+          ),
+        );
+        const nextAction = !contact.email && !contact.phone
+          ? "연락처 정보 먼저 채우기"
+          : daysSinceTouch > 365 && relationshipScore >= 30
+            ? "오래된 핵심 관계 — 안부 연락하기"
+            : comments.length === 0 && (contactEventsMap.get(contact.id) ?? []).length > 0
+              ? "행사 후 코멘트·별점 남기기"
+              : !contact.owner_staff_id
+                ? "담당자 지정하기"
+                : "다음 행사 초청 후보로 검토";
+        return {
+          relationshipScore,
+          commentCount: comments.length,
+          averageRating,
+          lastTouchAt,
+          nextAction,
+        };
+      })(),
       sourceType: contact.primary_source_type,
       contactStatus: contact.contact_status,
       events: Array.from(new Set(events)),
@@ -1123,6 +1188,14 @@ export async function getDashboardInsights() {
     topSources: countByLabel(contacts.flatMap((contact) => contact.sourceSheets)),
     topTags: countByLabel(contacts.flatMap((contact) => contact.tags)),
     recentContacts: contacts.slice(0, 8),
+    staleCoreContacts: contacts
+      .filter(
+        (c) =>
+          c.relationshipScore >= 30 &&
+          (!c.lastTouchAt || Date.now() - new Date(c.lastTouchAt).getTime() > 90 * 86400000),
+      )
+      .sort((a, b) => b.relationshipScore - a.relationshipScore)
+      .slice(0, 6),
     coreContacts: [...contacts]
       .map((contact) => ({
         contact,
