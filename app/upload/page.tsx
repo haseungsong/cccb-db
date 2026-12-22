@@ -309,6 +309,7 @@ export default function UploadPage() {
               type="file"
               multiple
               accept="image/*"
+              capture="environment"
               onChange={handleFileChange}
             />
           </label>

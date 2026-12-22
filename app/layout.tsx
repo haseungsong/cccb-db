@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { signOutAction } from "@/app/auth/actions";
 import { getOptionalActorContext } from "@/lib/auth/actor";
+import { PwaRegister } from "@/app/_components/pwa-register";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,6 +19,14 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "문화원 통합 명함 DB",
   description: "기존 엑셀 DB와 신규 명함 OCR 데이터를 통합 관리하는 문화원 연락처 시스템",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "명함DB" },
+};
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0891b2",
 };
 
 export default async function RootLayout({
@@ -80,6 +89,7 @@ export default async function RootLayout({
           </div>
         </div>
         <div className="flex min-h-[calc(100vh-73px)] flex-col pb-20 lg:pb-0">{children}</div>
+        <PwaRegister />
         {actor ? (
           <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-slate-200 bg-white/95 text-center text-xs font-semibold text-slate-700 backdrop-blur lg:hidden">
             <Link href="/" className="py-3">홈</Link>
