@@ -149,7 +149,7 @@ export async function getOptionalActorContext() {
     userId: user.id,
     email,
     role: profile?.role ?? "viewer",
-    displayName,
+    displayName: staffMember?.name ?? displayName,
     teamName,
     staffMemberId: staffMember?.id ?? null,
     staffMemberName: staffMember?.name ?? displayName,
