@@ -1,4 +1,5 @@
 import NetworkMap, { NetEdge, NetNode } from "@/app/_components/network-map";
+import CoreListPopup from "@/app/_components/core-list-popup";
 import { getEventsOverview, getSearchableContacts } from "@/lib/contacts/queries";
 
 export default async function NetworkPage() {
@@ -54,8 +55,11 @@ export default async function NetworkPage() {
     name, count,
     core: contacts.filter((c) => c.company === name && c.coreScore >= 40).length,
   })).sort((a, b) => b.core - a.core || b.count - a.count).slice(0, 5);
-  const noOwnerCore = contacts.filter((c) => c.coreScore >= 40 && !c.ownerStaff).length;
-  const staleCore = contacts.filter((c) => c.coreScore >= 40 && (!c.lastTouchAt || Date.now() - new Date(c.lastTouchAt).getTime() > 90 * 86400000)).length;
+  const noOwnerCoreList = contacts.filter((c) => c.coreScore >= 40 && !c.ownerStaff).sort((a, b) => b.coreScore - a.coreScore);
+  const staleCoreList = contacts.filter((c) => c.coreScore >= 40 && (!c.lastTouchAt || Date.now() - new Date(c.lastTouchAt).getTime() > 90 * 86400000)).sort((a, b) => b.coreScore - a.coreScore);
+  const noOwnerCore = noOwnerCoreList.length;
+  const staleCore = staleCoreList.length;
+  const toCore = (list: typeof contacts) => list.slice(0, 50).map((c) => ({ id: c.id, name: c.name, company: c.company, score: c.coreScore, photoUrl: c.photoUrl }));
 
   return (
     <main className="flex w-full flex-col gap-4 px-4 py-4 xl:px-6">
@@ -82,8 +86,8 @@ export default async function NetworkPage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <div className="font-bold">지금 챙길 것</div>
           <ul className="mt-2 space-y-2 text-sm leading-6">
-            <li>담당자 없는 핵심 인사 <strong>{noOwnerCore}명</strong> — 담당부터 정하세요.</li>
-            <li>90일 넘게 접촉 없는 핵심 인사 <strong>{staleCore}명</strong> — 안부·초청이 필요해요.</li>
+            <li>담당자 없는 핵심 인사 <CoreListPopup label={`${noOwnerCore}명`} people={toCore(noOwnerCoreList)} /> — 담당부터 정하세요.</li>
+            <li>90일 넘게 접촉 없는 핵심 인사 <CoreListPopup label={`${staleCore}명`} people={toCore(staleCoreList)} /> — 안부·초청이 필요해요.</li>
             <li>기관을 검색해 누르면 그 기관 사람만 강조돼요.</li>
           </ul>
         </div>
