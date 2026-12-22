@@ -113,6 +113,12 @@ export default async function RootLayout({
                     </Link>
                   ))}
                   <Link
+                    href="/staff"
+                    className="mt-2 flex items-center justify-center rounded-xl border border-dashed border-cyan-300 px-2 py-1.5 text-sm font-semibold text-cyan-800 hover:bg-cyan-50"
+                  >
+                    + 담당자 추가
+                  </Link>
+                  <Link
                     href="/cards?missing=owner"
                     className="flex items-center justify-between rounded-xl px-2 py-1.5 text-sm font-semibold text-amber-800 hover:bg-amber-50"
                   >

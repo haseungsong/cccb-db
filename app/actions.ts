@@ -978,3 +978,50 @@ export async function autoMergeDuplicatesAction() {
   revalidatePath("/");
   redirect(`/review?merged=${merged}`);
 }
+
+export async function addStaffAction(formData: FormData) {
+  await requireActorContext();
+  const supabase = createSupabaseAdminClient();
+  const name = getText(formData, "name");
+  const email = getNullableText(formData, "email");
+  if (!name) return;
+  const { data: existing } = await supabase
+    .from("staff_members")
+    .select("id")
+    .ilike("name", name)
+    .maybeSingle();
+  if (!existing) {
+    const { error } = await supabase.from("staff_members").insert({ name, email });
+    if (error) throw error;
+  }
+  revalidatePath("/staff");
+  revalidatePath("/cards");
+  redirect("/staff?added=1");
+}
+
+export async function renameStaffAction(formData: FormData) {
+  await requireActorContext();
+  const supabase = createSupabaseAdminClient();
+  const staffId = getText(formData, "staffId");
+  const name = getText(formData, "name");
+  const email = getNullableText(formData, "email");
+  if (!staffId || !name) return;
+  const { error } = await supabase.from("staff_members").update({ name, email }).eq("id", staffId);
+  if (error) throw error;
+  revalidatePath("/staff");
+  revalidatePath("/cards");
+  redirect("/staff?added=1");
+}
+
+export async function deleteStaffAction(formData: FormData) {
+  await requireActorContext();
+  const supabase = createSupabaseAdminClient();
+  const staffId = getText(formData, "staffId");
+  if (!staffId) return;
+  await supabase.from("contacts").update({ owner_staff_id: null }).eq("owner_staff_id", staffId);
+  const { error } = await supabase.from("staff_members").delete().eq("id", staffId);
+  if (error) throw error;
+  revalidatePath("/staff");
+  revalidatePath("/cards");
+  redirect("/staff?added=1");
+}

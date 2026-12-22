@@ -457,7 +457,7 @@ const loadContactDataset = cache(async () => {
     commentsResult,
   ] = await Promise.all([
     supabase.from("categories").select("id, name").order("sort_order", { ascending: true }),
-    supabase.from("staff_members").select("id, name").order("name", { ascending: true }),
+    supabase.from("staff_members").select("id, name, email").order("name", { ascending: true }),
     supabase
       .from("events")
       .select("id, name, event_date, location, source_sheet_name, created_at")
@@ -1048,17 +1048,24 @@ export async function getContactFormOptions() {
 }
 
 export async function getStaffOverview() {
-  const { contacts } = await getAllContactItems();
+  const { dataset, contacts } = await getAllContactItems();
   const counts = new Map<string, number>();
   let unassigned = 0;
   for (const contact of contacts) {
     if (contact.ownerStaff) counts.set(contact.ownerStaff, (counts.get(contact.ownerStaff) ?? 0) + 1);
     else unassigned += 1;
   }
+  const byName = new Map<string, { id: string; name: string; email: string; count: number }>();
+  for (const row of dataset.staffMembers) {
+    const name = normalizeStaffName(row.name);
+    if (!name || byName.has(name)) continue;
+    byName.set(name, { id: row.id, name, email: (row as { email?: string | null }).email ?? "", count: counts.get(name) ?? 0 });
+  }
+  for (const [name, count] of counts) {
+    if (!byName.has(name)) byName.set(name, { id: "", name, email: "", count });
+  }
   return {
-    staff: Array.from(counts.entries())
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count),
+    staff: Array.from(byName.values()).sort((a, b) => b.count - a.count),
     unassigned,
   };
 }
