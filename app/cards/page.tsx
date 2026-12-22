@@ -26,8 +26,22 @@ export default async function CardsPage({
     getContactFormOptions(),
   ]);
   const contacts = [...allContacts].sort((a, b) => b.coreScore - a.coreScore);
-  const showAll = params.show === "all";
-  const visible = showAll ? contacts : contacts.slice(0, 120);
+  const pageSize = 100;
+  const totalPages = Math.max(1, Math.ceil(contacts.length / pageSize));
+  const page = Math.min(totalPages, Math.max(1, Number(params.page ?? "1") || 1));
+  const visible = contacts.slice((page - 1) * pageSize, page * pageSize);
+  const pageHref = (target: number) => {
+    const next = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (value && key !== "page" && key !== "show") next.set(key, value);
+    }
+    if (target > 1) next.set("page", String(target));
+    const query = next.toString();
+    return query ? `/cards?${query}` : "/cards";
+  };
+  const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1).filter(
+    (n) => n === 1 || n === totalPages || Math.abs(n - page) <= 2,
+  );
   const exportParams = buildContactSearchParams(filters);
   const exportHref = `/api/export/contacts?${exportParams.toString()}`;
   const selectFilters: SelectFilterConfig[] = [
@@ -48,11 +62,6 @@ export default async function CardsPage({
     ["이메일 없음", "/cards?missing=email", params.missing === "email"],
     ["사진 없음", "/cards?missing=photo", params.missing === "photo"],
   ];
-  const showAllParams = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value) showAllParams.set(key, value);
-  }
-  showAllParams.set("show", "all");
 
   return (
     <main className="flex w-full flex-col gap-3 px-4 py-4 xl:px-6">
@@ -301,16 +310,38 @@ export default async function CardsPage({
         </div>
       ) : null}
 
-      {!showAll && contacts.length > visible.length ? (
-        <div className="flex flex-col items-center gap-2 py-2 text-sm text-slate-600">
-          <p>핵심 순으로 {visible.length}명 먼저 보여주고 있어요. 전체 {contacts.length.toLocaleString()}명</p>
-          <Link
-            href={`/cards?${showAllParams.toString()}`}
-            className="rounded-full bg-slate-950 px-6 py-2.5 font-semibold text-white"
-          >
-            전체 보기
-          </Link>
-        </div>
+      {totalPages > 1 ? (
+        <nav className="flex flex-wrap items-center justify-center gap-1.5 py-2" aria-label="페이지">
+          {page > 1 ? (
+            <Link href={pageHref(page - 1)} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100">
+              이전
+            </Link>
+          ) : null}
+          {pageNumbers.map((n, index) => (
+            <span key={n} className="flex items-center gap-1.5">
+              {index > 0 && n - pageNumbers[index - 1] > 1 ? <span className="px-1 text-slate-400">…</span> : null}
+              <Link
+                href={pageHref(n)}
+                aria-current={n === page ? "page" : undefined}
+                className={
+                  n === page
+                    ? "rounded-full bg-cyan-600 px-4 py-2 text-sm font-bold text-white"
+                    : "rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100"
+                }
+              >
+                {n}
+              </Link>
+            </span>
+          ))}
+          {page < totalPages ? (
+            <Link href={pageHref(page + 1)} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100">
+              다음
+            </Link>
+          ) : null}
+          <span className="ml-2 text-xs text-slate-500">
+            {page} / {totalPages} 페이지 · {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, contacts.length)}명
+          </span>
+        </nav>
       ) : null}
     </main>
   );
