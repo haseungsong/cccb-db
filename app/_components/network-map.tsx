@@ -23,6 +23,8 @@ export default function NetworkMap({ nodes, edges }: { nodes: NetNode[]; edges: 
   const [minDegree, setMinDegree] = useState(0);
   const [labels, setLabels] = useState(true);
   const [preset, setPreset] = useState("전체");
+  const [ask, setAsk] = useState("");
+  const [answer, setAnswer] = useState<string[]>([]);
   const dragRef = useRef<{ id: string | null; pan: boolean; sx: number; sy: number; vx: number; vy: number }>({ id: null, pan: false, sx: 0, sy: 0, vx: 0, vy: 0 });
   const svgRef = useRef<SVGSVGElement | null>(null);
 
@@ -126,6 +128,45 @@ export default function NetworkMap({ nodes, edges }: { nodes: NetNode[]; edges: 
     if (weak && companies[0]) out.push({ label: `연결 약한 사람 → 최대 기관`, from: weak.label, to: companies[0].label });
     return out;
   }, [placed]);
+  const aiInsights = useMemo(() => {
+    const people = placed.filter((n) => n.kind === "person");
+    const companies = placed.filter((n) => n.kind === "company");
+    const out: string[] = [];
+    const top = [...people].sort((a, b) => b.degree - a.degree)[0];
+    if (top) out.push(`지금 가장 영향력 있는 다리는 ${top.label} (연결 ${top.degree}개). 새 협업은 이 사람을 통하면 가장 빨리 퍼져요.`);
+    const weak = people.filter((n) => n.degree <= 1).length;
+    out.push(`핵심 인사 중 연결 약한 사람이 ${weak}명. 다음 행사 초청 1순위로 넣으면 지도가 촘촘해져요.`);
+    const noDetail = people.filter((n) => !n.detail).length;
+    out.push(`약력 단서가 아직 없는 핵심 인사 ${noDetail}명. 자동 수집이 채울수록 새 연결선이 생겨요.`);
+    const bigCompany = [...companies].sort((a, b) => b.degree - a.degree)[0];
+    if (bigCompany) out.push(`${bigCompany.label}에 핵심 인사가 가장 많이 모여 있어요. 기관 단위 협업 제안서 1순위예요.`);
+    return out;
+  }, [placed]);
+  const introPairs = useMemo(() => {
+    const people = placed.filter((n) => n.kind === "person" && n.detail);
+    const pairs: { a: string; b: string; why: string }[] = [];
+    for (let i = 0; i < people.length && pairs.length < 5; i++) {
+      for (let j = i + 1; j < people.length && pairs.length < 5; j++) {
+        const wordsA = new Set((people[i].detail || "").toLowerCase().split(/[^a-zà-ÿ가-힣]+/).filter((w) => w.length > 4));
+        const shared = (people[j].detail || "").toLowerCase().split(/[^a-zà-ÿ가-힣]+/).filter((w) => wordsA.has(w));
+        const connected = edges.some((e) => (e.a === people[i].id && e.b === people[j].id) || (e.a === people[j].id && e.b === people[i].id));
+        if (shared.length >= 2 && !connected) pairs.push({ a: people[i].label, b: people[j].label, why: shared.slice(0, 3).join(", ") });
+      }
+    }
+    return pairs;
+  }, [placed, edges]);
+  const runAsk = () => {
+    const q = ask.toLowerCase();
+    const people = placed.filter((n) => n.kind === "person");
+    let list = people;
+    if (q.includes("약한") || q.includes("연결 없")) list = people.filter((n) => n.degree <= 1);
+    else if (q.includes("다리") || q.includes("영향")) list = [...people].sort((a, b) => b.degree - a.degree).slice(0, 8);
+    else if (q.includes("기관")) list = placed.filter((n) => n.kind === "company").sort((a, b) => b.degree - a.degree).slice(0, 8);
+    else if (q.includes("행사")) list = placed.filter((n) => n.kind === "event").sort((a, b) => b.degree - a.degree).slice(0, 8);
+    else list = people.filter((n) => `${n.label} ${n.sub} ${n.detail || ""}`.toLowerCase().includes(q)).slice(0, 8);
+    setAnswer(list.length ? list.map((n) => `${n.label} — ${n.sub} (연결 ${n.degree})`) : ["찾지 못했어요. 예: 연결 약한 사람, 다리 역할, 기관 순위"]);
+    if (list[0]) setSelectedId(list[0].id);
+  };
   const bridges = [...placed].filter((n) => n.kind === "person").sort((a, b) => b.degree - a.degree).slice(0, 8);
 
   const toSvg = (ev: React.PointerEvent) => {
@@ -189,7 +230,19 @@ export default function NetworkMap({ nodes, edges }: { nodes: NetNode[]; edges: 
             <span className="text-xs font-bold text-rose-700">추천 예시:</span>
             {suggestions.map((sug) => <button key={sug.label} onClick={() => { setPathFrom(sug.from); setPathTo(sug.to); }} className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-rose-800 shadow-sm">{sug.label}: {sug.from} → {sug.to}</button>)}
           </div>
+          {(pathFrom || pathTo) ? <button onClick={() => { setPathFrom(""); setPathTo(""); }} className="rounded-full bg-rose-600 px-3 py-1.5 text-sm font-bold text-white">취소</button> : null}
           {path && path.length ? <span className="text-sm font-semibold text-rose-900">{path.map((id) => byId.get(id)?.label).join(" → ")}</span> : path && !path.length ? <span className="text-sm text-rose-700">아직 연결 경로가 없어요. 약력 단서가 쌓이면 생겨요.</span> : <span className="text-xs text-rose-700">누구를 통하면 닿는지 최단 경로를 보여줘요</span>}
+        </div>
+        <div className="rounded-2xl border border-violet-200 bg-violet-50 p-4">
+          <div className="font-black text-violet-900">AI 인맥 분석</div>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-violet-950">{aiInsights.map((t) => <li key={t}>{t}</li>)}</ul>
+          {introPairs.length ? <div className="mt-3"><div className="text-sm font-bold">소개하면 좋을 쌍 (관심사 겹침, 아직 미연결)</div>
+            <ul className="mt-1 space-y-1 text-sm">{introPairs.map((pair) => <li key={pair.a + pair.b}><button className="font-semibold text-violet-800" onClick={() => { setPathFrom(pair.a); setPathTo(pair.b); }}>{pair.a} ↔ {pair.b}</button> <span className="text-slate-500">{pair.why}</span></li>)}</ul></div> : null}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <input value={ask} onChange={(e) => setAsk(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") runAsk(); }} placeholder="말로 물어보기: 연결 약한 사람 / 다리 역할 / 기관 순위 / 한식" className="min-w-64 flex-1 rounded-full border border-violet-200 bg-white px-4 py-2 text-sm" />
+            <button onClick={runAsk} className="rounded-full bg-violet-700 px-4 py-2 text-sm font-bold text-white">분석</button>
+          </div>
+          {answer.length ? <ul className="mt-2 space-y-1 text-sm">{answer.map((t) => <li key={t}>{t}</li>)}</ul> : null}
         </div>
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <label className="flex items-center gap-2">연결 {minDegree}개 이상만
