@@ -361,6 +361,27 @@ export async function addContactToEventAction(formData: FormData) {
   }
 }
 
+export async function setAttendanceAction(formData: FormData) {
+  const actor = await requireActorContext();
+  const supabase = createSupabaseAdminClient();
+  const contactId = getText(formData, "contactId");
+  const eventId = getText(formData, "eventId");
+  const status = getText(formData, "status");
+  const redirectTo = getText(formData, "redirectTo");
+  if (!contactId || !eventId || !["attended", "no_show", "rsvp_yes", "rsvp_no", ""].includes(status)) return;
+  const { error } = await supabase
+    .from("contact_events")
+    .update({ attendance_status: status || null })
+    .eq("contact_id", contactId)
+    .eq("event_id", eventId);
+  if (error) throw error;
+  await createAuditLog(contactId, "attendance-update", { eventId, status }, actor);
+  revalidatePath("/events");
+  revalidatePath("/cards");
+  revalidatePath(`/cards/${contactId}`);
+  if (redirectTo) redirect(redirectTo);
+}
+
 export async function removeContactEventAction(formData: FormData) {
   const actor = await requireActorContext();
   const supabase = createSupabaseAdminClient();

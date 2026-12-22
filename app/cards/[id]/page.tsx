@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { AttendanceButtons } from "@/app/_components/attendance-buttons";
 import { CopyTextButton, PhotoLightbox } from "@/app/_components/photo-lightbox";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -359,8 +360,13 @@ export default async function CardDetailPage({
                       <div className="mt-1 text-xs text-slate-500">
                         {eventLink.eventDate || "날짜 미정"} · {eventLink.location || "장소 미정"}
                       </div>
-                      <div className="mt-2 text-xs text-slate-500">
-                        초청 {eventLink.inviteStatus || "-"} · 참석 {eventLink.attendanceStatus || "-"}
+                      <div className="mt-2">
+                        <AttendanceButtons
+                          contactId={contact.id}
+                          eventId={eventLink.id}
+                          status={eventLink.attendanceStatus}
+                          redirectTo={`/cards/${contact.id}`}
+                        />
                       </div>
                       {eventLink.notes ? (
                         <div className="mt-2 text-xs text-slate-500">{eventLink.notes}</div>

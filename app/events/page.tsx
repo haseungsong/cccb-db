@@ -5,6 +5,7 @@ import {
   getSearchableContacts,
 } from "@/lib/contacts/queries";
 import { getEventInviteRecommendations } from "@/lib/ops/queries";
+import { AttendanceButtons } from "@/app/_components/attendance-buttons";
 
 export default async function EventsPage() {
   const [events, contacts, recommendations] = await Promise.all([
@@ -161,30 +162,41 @@ export default async function EventsPage() {
                   </button>
                 </form>
                 <span>참가자 {event.attendeeCount}명</span>
-                <span>참석 완료 {event.attendedCount}명</span>
+                <span className="font-semibold text-emerald-700">참석 확인 {event.attendedCount}명</span>
+                <span className="font-semibold text-rose-700">불참 {event.attendees.filter((a) => a.attendanceStatus === "no_show").length}명</span>
+                <span>미확인 {event.attendees.filter((a) => !a.attendanceStatus).length}명</span>
                 <span>초청 상태 미기입 {event.invitePendingCount}명</span>
               </div>
 
-              <div className="mt-5 grid gap-3">
-                {event.attendees.slice(0, 8).map((attendee) => (
-                  <Link
-                    key={`${event.id}-${attendee.contactId}`}
-                    href={`/cards/${attendee.contactId}`}
-                    className="rounded-2xl bg-slate-50 px-4 py-3 text-sm transition hover:bg-slate-100"
-                  >
-                    <div className="font-medium text-slate-900">{attendee.name}</div>
-                    <div className="mt-1 text-slate-600">
-                      {attendee.company || "기관 미상"} · 초청 {attendee.inviteStatus || "-"} ·
-                      참석 {attendee.attendanceStatus || "-"}
+              <details className="mt-4" open={event.attendeeCount <= 30}>
+                <summary className="cursor-pointer text-sm font-bold text-slate-800">
+                  참석 체크 명단 {event.attendeeCount}명 (눌러서 펼치기)
+                </summary>
+                <div className="mt-3 grid gap-2">
+                  {event.attendees.map((attendee) => (
+                    <div
+                      key={`${event.id}-${attendee.contactId}`}
+                      className="flex flex-wrap items-center gap-3 rounded-2xl bg-slate-50 px-4 py-2.5 text-sm"
+                    >
+                      <Link href={`/cards/${attendee.contactId}`} className="min-w-40 flex-1 hover:text-cyan-800">
+                        <span className="font-semibold text-slate-900">{attendee.name}</span>
+                        <span className="ml-2 text-slate-500">{attendee.company || "기관 미상"}</span>
+                      </Link>
+                      <AttendanceButtons
+                        contactId={attendee.contactId}
+                        eventId={event.id}
+                        status={attendee.attendanceStatus}
+                        redirectTo="/events"
+                      />
                     </div>
-                  </Link>
-                ))}
-                {event.attendees.length === 0 ? (
-                  <div className="rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-500">
-                    아직 연결된 참석자가 없습니다.
-                  </div>
-                ) : null}
-              </div>
+                  ))}
+                  {event.attendees.length === 0 ? (
+                    <div className="rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-500">
+                      아직 연결된 참석자가 없습니다.
+                    </div>
+                  ) : null}
+                </div>
+              </details>
 
               <div className="mt-6 rounded-2xl bg-cyan-50 p-4">
                 <h3 className="text-sm font-semibold text-cyan-950">우선 초청 추천</h3>
