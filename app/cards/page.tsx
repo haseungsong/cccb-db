@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { SearchAutocomplete } from "@/app/_components/search-autocomplete";
-import { bulkFetchInstagramPhotosAction, sendContactExportEmailAction } from "@/app/actions";
+import { bulkAssignOwnerAction, bulkFetchInstagramPhotosAction, sendContactExportEmailAction } from "@/app/actions";
 import { ContactAvatar } from "@/app/_components/contact-avatar";
 import { CopyEmailsButton } from "@/app/_components/copy-emails-button";
 import { formatFollowers } from "@/lib/contacts/instagram";
-import { getSearchableContacts, getSearchFacets } from "@/lib/contacts/queries";
+import { getContactFormOptions, getSearchableContacts, getSearchFacets } from "@/lib/contacts/queries";
 import { buildContactSearchParams, normalizeContactSearchFilters } from "@/lib/contacts/search";
 
 type SelectFilterConfig = {
@@ -33,13 +33,15 @@ export default async function CardsPage({
     emailedTo?: string;
     missing?: string;
     photoBulk?: string;
+    assigned?: string;
   }>;
 }) {
   const params = (await searchParams) ?? {};
   const filters = normalizeContactSearchFilters(params);
-  const [contacts, facets] = await Promise.all([
+  const [contacts, facets, formOptions] = await Promise.all([
     getSearchableContacts(filters),
     getSearchFacets(),
+    getContactFormOptions(),
   ]);
   const exportParams = buildContactSearchParams(filters);
   const exportHref = `/api/export/contacts?${exportParams.toString()}`;
@@ -133,6 +135,30 @@ export default async function CardsPage({
             </Link>
           </div>
         </form>
+
+        {params.missing === "owner" ? (
+          <form action={bulkAssignOwnerAction} className="mt-6 rounded-3xl border border-amber-300 bg-amber-50 p-5">
+            <h2 className="text-base font-bold text-slate-950">담당자 일괄 지정</h2>
+            <p className="mt-1 text-sm text-slate-600">
+              위 필터로 범위를 좁힌 뒤 담당자를 고르면, 지금 보이는 {contacts.length}명에게 한 번에 지정돼요.
+              {params.assigned ? ` 방금 ${params.assigned}명 지정 완료.` : ""}
+            </p>
+            {contacts.map((contact) => (
+              <input key={contact.id} type="hidden" name="contactId" value={contact.id} />
+            ))}
+            <div className="mt-3 flex flex-wrap gap-2">
+              <select name="staffId" required className="rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm">
+                <option value="">담당자 선택</option>
+                {formOptions.owners.map((owner) => (
+                  <option key={owner.id} value={owner.id}>{owner.name}</option>
+                ))}
+              </select>
+              <button type="submit" className="rounded-full bg-amber-600 px-5 py-2.5 text-sm font-semibold text-white">
+                보이는 {contacts.length}명 모두 지정
+              </button>
+            </div>
+          </form>
+        ) : null}
 
         <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_1fr]">
           <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5">

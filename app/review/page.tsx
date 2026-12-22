@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { mergeContactsAction, updateBusinessCardReviewAction } from "@/app/actions";
+import { autoMergeDuplicatesAction, mergeContactsAction, updateBusinessCardReviewAction } from "@/app/actions";
 import { getDuplicateCandidates, getPendingBusinessCardReviews } from "@/lib/contacts/queries";
 
 function normalizeReviewText(value: string) {
@@ -10,7 +10,7 @@ function normalizeReviewText(value: string) {
 export default async function ReviewPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ q?: string }>;
+  searchParams?: Promise<{ q?: string; merged?: string }>;
 }) {
   const params = (await searchParams) ?? {};
   const query = params.q?.trim() ?? "";
@@ -44,6 +44,14 @@ export default async function ReviewPage({
           OCR 검수 대기와 중복 후보를 함께 보는 화면입니다. 명함 상태를 바꾸고,
           명확한 중복은 바로 병합할 수 있습니다.
         </p>
+        <form action={autoMergeDuplicatesAction} className="mt-4">
+          <button type="submit" className="rounded-full bg-rose-600 px-5 py-3 text-sm font-semibold text-white">
+            중복 후보 {duplicates.length}건 자동 정리
+          </button>
+          {params.merged ? (
+            <span className="ml-3 text-sm font-medium text-emerald-700">{params.merged}건 병합 완료</span>
+          ) : null}
+        </form>
       </section>
 
       <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
