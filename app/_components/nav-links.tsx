@@ -8,6 +8,7 @@ const mainLinks = [
   { href: "/cards", label: "연락처" },
   { href: "/upload", label: "명함 등록 (OCR)", cta: true },
   { href: "/events", label: "행사" },
+  { href: "/network", label: "인맥 지도" },
 ];
 
 const manageLinks = [
