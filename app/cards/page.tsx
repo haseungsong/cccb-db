@@ -4,7 +4,7 @@ import { bulkAssignOwnerAction, sendContactExportEmailAction } from "@/app/actio
 import { ContactAvatar } from "@/app/_components/contact-avatar";
 import { CopyEmailsButton } from "@/app/_components/copy-emails-button";
 import { formatFollowers } from "@/lib/contacts/instagram";
-import { getContactFormOptions, getSearchableContacts, getSearchFacets } from "@/lib/contacts/queries";
+import { getContactFormOptions, getSearchableContacts, getSearchFacets, signContactPhotos } from "@/lib/contacts/queries";
 import { buildContactSearchParams, normalizeContactSearchFilters } from "@/lib/contacts/search";
 
 type SelectFilterConfig = {
@@ -21,7 +21,7 @@ export default async function CardsPage({
   const params = (await searchParams) ?? {};
   const filters = normalizeContactSearchFilters(params);
   const [allContacts, facets, formOptions] = await Promise.all([
-    getSearchableContacts(filters),
+    getSearchableContacts(filters, { signPhotos: false }),
     getSearchFacets(),
     getContactFormOptions(),
   ]);
@@ -29,7 +29,7 @@ export default async function CardsPage({
   const pageSize = 100;
   const totalPages = Math.max(1, Math.ceil(contacts.length / pageSize));
   const page = Math.min(totalPages, Math.max(1, Number(params.page ?? "1") || 1));
-  const visible = contacts.slice((page - 1) * pageSize, page * pageSize);
+  const visible = await signContactPhotos(contacts.slice((page - 1) * pageSize, page * pageSize));
   const pageHref = (target: number) => {
     const next = new URLSearchParams();
     for (const [key, value] of Object.entries(params)) {

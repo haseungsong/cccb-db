@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { extractCooperationLevelFromRecord, normalizeCooperationLevel } from "@/lib/contacts/cooperation";
 import { normalizePhone, normalizeText } from "@/lib/contacts/mergeContact";
@@ -414,7 +415,7 @@ async function fetchAllRows<T>(
   }
 }
 
-async function loadContactDataset() {
+const loadContactDataset = cache(async () => {
   const supabase = createSupabaseAdminClient();
   const contactsWithCooperation = await fetchAllRows((from, to) =>
     supabase
@@ -534,7 +535,7 @@ async function loadContactDataset() {
       created_at: string;
     }>,
   };
-}
+});
 
 function buildContactListItems(dataset: Dataset) {
   const categoryMap = new Map(dataset.categories.map((row) => [row.id, row.name]));
@@ -855,13 +856,26 @@ async function attachPhotoUrls(contacts: ContactListItem[], dataset: Dataset) {
   return contacts;
 }
 
-export async function getSearchableContacts(filters: ContactSearchFilters = {}) {
+const getAllContactItems = cache(async () => {
   const dataset = await loadContactDataset();
-  const contacts = buildContactListItems(dataset);
+  return { dataset, contacts: buildContactListItems(dataset) };
+});
+
+export async function signContactPhotos(contacts: ContactListItem[]) {
+  const dataset = await loadContactDataset();
+  return attachPhotoUrls(contacts, dataset);
+}
+
+export async function getSearchableContacts(
+  filters: ContactSearchFilters = {},
+  options: { signPhotos?: boolean } = {},
+) {
+  const { dataset, contacts } = await getAllContactItems();
   const filtered = applyContactFilters(contacts, filters);
   if (filters.influencer === "yes") {
     filtered.sort((a, b) => (b.followersCount ?? 0) - (a.followersCount ?? 0));
   }
+  if (options.signPhotos === false) return filtered;
   return attachPhotoUrls(filtered, dataset);
 }
 
@@ -992,7 +1006,7 @@ export async function getContactDetail(contactId: string) {
 }
 
 export async function getSearchFacets() {
-  const contacts = await getSearchableContacts();
+  const contacts = await getSearchableContacts({}, { signPhotos: false });
 
   return {
     categories: Array.from(new Set(contacts.map((contact) => contact.category).filter(Boolean))).sort(),
