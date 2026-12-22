@@ -68,31 +68,30 @@ function parseJsonContent(content: string) {
   return JSON.parse(withoutFence);
 }
 
-export async function normalizeBusinessCard(rawText: string, imageBuffer?: Buffer) {
-  const env = readServerEnv();
-  const client = new OpenAI({ apiKey: env.OPENAI_API_KEY });
+const SYSTEM_PROMPT = [
+  "You extract business card data for a Korean cultural organization operating in Brazil.",
+  "Return valid JSON only, with every key present.",
+  "Cards may be in Portuguese, English, Korean, or a mix (front in one language, back in another).",
+  "name: the person's name, usually the largest text. Never put the organization, a slogan, or an address in name.",
+  "company: the organization/employer name (logo text counts). jobTitle: the person's role. department: team/division/unit if printed separately from the title.",
+  "If title and department are on one line separated by | or -, split them into jobTitle and department.",
+  "Preserve Brazilian Portuguese accents accurately and keep Korean names in Hangul exactly as printed.",
+  "If both a Korean name and a romanized/English name appear, put the Korean name in name and the romanized form in notes.",
+  "Extract Instagram/LinkedIn/WhatsApp handles or URLs into social; a plain website goes in website.",
+  "Prefer correcting obvious OCR mistakes such as Sao -> São, Joao -> João, Acao -> Ação.",
+  "Keep emails and phone numbers exactly as found. If several phones, put the mobile (celular) in phone and others in notes.",
+  "city/country: infer from address when printed; default country Brazil only when the card is clearly Brazilian.",
+  "Use empty strings for unknown fields. Never invent data that is not on the card.",
+  "JSON keys must be: name, company, jobTitle, department, social, email, phone, website, address, city, country, notes, languageHint.",
+].join(" ");
 
-  try {
-    const completion = await client.chat.completions.create({
-      model: env.OPENAI_MODEL,
+async function callModel(client: OpenAI, model: string, rawText: string, imageBuffer?: Buffer) {
+  const completion = await client.chat.completions.create({
+      model,
       temperature: 0.1,
       response_format: { type: "json_object" },
       messages: [
-        {
-          role: "system",
-          content: [
-            "You extract business card data for a Korean cultural organization operating in Brazil.",
-            "Return valid JSON only.",
-            "Cards may be in Portuguese, English, Korean, or a mix (front in one language, back in another).",
-            "Preserve Brazilian Portuguese accents accurately and keep Korean names in Hangul exactly as printed.",
-            "If both a Korean name and a romanized/English name appear, put the Korean name in name and the romanized form in notes.",
-            "Extract department/team into department, and Instagram/LinkedIn/WhatsApp handles or URLs into social.",
-            "Prefer correcting obvious OCR mistakes such as Sao -> São, Joao -> João, Acao -> Ação.",
-            "Keep emails and phone numbers exactly as found when possible.",
-            "Use empty strings for unknown fields.",
-            "JSON keys must be: name, company, jobTitle, department, social, email, phone, website, address, city, country, notes, languageHint.",
-          ].join(" "),
-        },
+        { role: "system", content: SYSTEM_PROMPT },
         {
           role: "user",
           content: imageBuffer
@@ -114,17 +113,24 @@ export async function normalizeBusinessCard(rawText: string, imageBuffer?: Buffe
       ],
     });
 
-    const content = completion.choices[0]?.message?.content;
+  const content = completion.choices[0]?.message?.content;
+  if (!content) throw new Error("OpenAI did not return any normalized content.");
+  return validateCard(normalizedCardSchema.parse(parseJsonContent(content)));
+}
 
-    if (!content) {
-      throw new Error("OpenAI did not return any normalized content.");
+export async function normalizeBusinessCard(rawText: string, imageBuffer?: Buffer) {
+  const env = readServerEnv();
+  const client = new OpenAI({ apiKey: env.OPENAI_API_KEY });
+  const model = env.OPENAI_MODEL.includes("mini") ? "gpt-4.1" : env.OPENAI_MODEL;
+  try {
+    return await callModel(client, model, rawText, imageBuffer);
+  } catch (firstError) {
+    try {
+      return await callModel(client, model, rawText);
+    } catch {
+      const reason = firstError instanceof Error ? firstError.message : "unknown";
+      return validateCard(buildFallbackCard(rawText, reason));
     }
-
-    const parsed = parseJsonContent(content);
-    return validateCard(normalizedCardSchema.parse(parsed));
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : "unknown";
-    return validateCard(buildFallbackCard(rawText, reason));
   }
 }
 
