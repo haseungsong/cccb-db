@@ -67,12 +67,12 @@ export default async function NetworkPage() {
         <div className="rounded-2xl border border-cyan-200 bg-cyan-50 p-4">
           <div className="font-bold">다리 역할 핵심 인사</div>
           <p className="mt-1 text-xs text-slate-600">기관·행사와 가장 많이 연결된 사람. 협업·초청 때 먼저 연락할 사람이에요.</p>
-          <ul className="mt-2 space-y-1 text-sm">{bridges.map((c) => <li key={c.id}><a className="font-semibold text-cyan-800" href={`/cards/${c.id}`}>{c.name}</a> <span className="text-slate-500">연결 {degree.get(c.id) ?? 0} · {c.company || "기관 없음"}</span></li>)}</ul>
+          <ul className="mt-2 space-y-1 text-sm">{bridges.map((c) => <li key={c.id}><a className="font-semibold text-cyan-800" href={`#person-${c.id}`}>{c.name}</a> <span className="text-slate-500">연결 {degree.get(c.id) ?? 0} · {c.company || "기관 없음"}</span></li>)}</ul>
         </div>
         <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4">
           <div className="font-bold">연결 약한 핵심 인사</div>
           <p className="mt-1 text-xs text-slate-600">핵심 점수는 높은데 기관·행사 연결이 약해요. 행사 초청으로 관계를 붙여야 해요.</p>
-          <ul className="mt-2 space-y-1 text-sm">{isolated.length ? isolated.map((c) => <li key={c.id}><a className="font-semibold text-rose-800" href={`/cards/${c.id}`}>{c.name}</a> <span className="text-slate-500">핵심 {c.coreScore}</span></li>) : <li className="text-slate-500">없어요</li>}</ul>
+          <ul className="mt-2 space-y-1 text-sm">{isolated.length ? isolated.map((c) => <li key={c.id}><a className="font-semibold text-rose-800" href={`#person-${c.id}`}>{c.name}</a> <span className="text-slate-500">핵심 {c.coreScore}</span></li>) : <li className="text-slate-500">없어요</li>}</ul>
         </div>
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
           <div className="font-bold">핵심 인사가 모인 기관</div>

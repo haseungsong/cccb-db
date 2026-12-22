@@ -39,6 +39,15 @@ export default function NetworkMap({ nodes, edges }: { nodes: NetNode[]; edges: 
     });
   }
   const placed = placedRef.current;
+  useEffect(() => {
+    const open = () => {
+      const m = window.location.hash.match(/#person-(.+)/);
+      if (m) setSelectedId(decodeURIComponent(m[1]));
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, []);
   const byId = useMemo(() => new Map(placed.map((n) => [n.id, n])), [placed]);
 
   useEffect(() => {
