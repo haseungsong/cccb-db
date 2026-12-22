@@ -861,3 +861,26 @@ export async function bulkFetchInstagramPhotosAction() {
   revalidatePath("/cards");
   redirect(`/cards?influencer=yes&photoBulk=done-${done}-failed-${failed}`);
 }
+
+export async function addContactCommentAction(formData: FormData) {
+  const actor = await requireActorContext();
+  const contactId = getText(formData, "contactId");
+  const body = getText(formData, "body");
+  const ratingRaw = Number(getText(formData, "rating"));
+  const eventId = getText(formData, "eventId");
+  if (!contactId || !body) redirect(`/cards/${contactId}`);
+  const supabase = createSupabaseAdminClient();
+  const { error } = await supabase.from("contact_comments").insert({
+    contact_id: contactId,
+    event_id: eventId || null,
+    author_id: actor.userId,
+    author_name: actor.displayName,
+    author_team: actor.teamName || null,
+    rating: ratingRaw >= 1 && ratingRaw <= 5 ? ratingRaw : null,
+    body,
+  });
+  if (error) throw error;
+  await createAuditLog(contactId, "comment-add", { rating: ratingRaw || null }, actor);
+  revalidatePath(`/cards/${contactId}`);
+  redirect(`/cards/${contactId}#history`);
+}

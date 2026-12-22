@@ -5,12 +5,13 @@ import {
   addContactToEventAction,
   completeContactFollowupAction,
   createContactFollowupAction,
+  addContactCommentAction,
   fetchInstagramPhotoAction,
   removeContactEventAction,
 } from "@/app/actions";
 import { ContactForm } from "@/app/cards/_components/contact-form";
 import { getContactDetail, getContactFormOptions } from "@/lib/contacts/queries";
-import { getContactActivity, getContactFollowups } from "@/lib/ops/queries";
+import { getContactActivity, getContactComments, getContactFollowups } from "@/lib/ops/queries";
 import { formatFollowers } from "@/lib/contacts/instagram";
 
 export default async function CardDetailPage({
@@ -22,11 +23,12 @@ export default async function CardDetailPage({
 }) {
   const { id } = await params;
   const photoStatus = (await searchParams)?.photoStatus;
-  const [contact, options, followups, activity] = await Promise.all([
+  const [contact, options, followups, activity, comments] = await Promise.all([
     getContactDetail(id),
     getContactFormOptions(),
     getContactFollowups(id),
     getContactActivity(id),
+    getContactComments(id),
   ]);
 
   if (!contact) {
@@ -278,6 +280,63 @@ export default async function CardDetailPage({
               </dd>
             </div>
           </dl>
+        </article>
+
+        <article id="history" className="rounded-3xl border border-rose-200 bg-rose-50 p-6 shadow-sm lg:col-span-2">
+          <h2 className="text-lg font-semibold text-slate-950">관계 히스토리 · 담당자 코멘트</h2>
+          <p className="mt-1 text-sm text-slate-600">
+            행사 참석 {contact.eventLinks.length}회 · 코멘트 {comments.length}개
+            {comments.some((c) => c.rating)
+              ? ` · 평균 별점 ${(comments.filter((c) => c.rating).reduce((sum, c) => sum + (c.rating ?? 0), 0) / comments.filter((c) => c.rating).length).toFixed(1)}`
+              : ""}
+          </p>
+          <form action={addContactCommentAction} className="mt-4 space-y-3 rounded-2xl bg-white p-4">
+            <input type="hidden" name="contactId" value={contact.id} />
+            <div className="grid gap-3 md:grid-cols-[1fr_140px]">
+              <select name="eventId" className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm">
+                <option value="">행사 선택 (선택 사항)</option>
+                {options.events.map((event) => (
+                  <option key={event.id} value={event.id}>{event.name}</option>
+                ))}
+              </select>
+              <select name="rating" className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm">
+                <option value="">별점 없음</option>
+                <option value="5">★★★★★</option>
+                <option value="4">★★★★</option>
+                <option value="3">★★★</option>
+                <option value="2">★★</option>
+                <option value="1">★</option>
+              </select>
+            </div>
+            <textarea
+              name="body"
+              required
+              rows={3}
+              placeholder="예: 개막식 참석, 한국 음식에 관심 많음. 다음 한식 행사 초청 우선. 홍보실 담당자와 친분 있음."
+              className="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm"
+            />
+            <button type="submit" className="rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white">
+              코멘트 남기기
+            </button>
+          </form>
+          {comments.length === 0 ? (
+            <p className="mt-4 text-sm text-slate-500">아직 코멘트가 없어요. 행사 후 한 줄 리뷰를 남겨보세요.</p>
+          ) : (
+            <ul className="mt-4 space-y-3">
+              {comments.map((comment) => (
+                <li key={comment.id} className="rounded-2xl bg-white px-4 py-3 text-sm shadow-sm">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                    <span className="font-semibold text-slate-800">{comment.authorName || "담당자"}</span>
+                    {comment.authorTeam ? <span>{comment.authorTeam}</span> : null}
+                    <span>{comment.createdAt ? new Date(comment.createdAt).toLocaleDateString("ko-KR") : ""}</span>
+                    {comment.eventName ? <span className="rounded-full bg-slate-100 px-2 py-0.5">{comment.eventName}</span> : null}
+                    {comment.rating ? <span className="text-rose-600">{"★".repeat(comment.rating)}</span> : null}
+                  </div>
+                  <p className="mt-2 leading-6 text-slate-800">{comment.body}</p>
+                </li>
+              ))}
+            </ul>
+          )}
         </article>
 
         <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">

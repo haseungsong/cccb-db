@@ -446,3 +446,38 @@ export async function getEventInviteRecommendations(limitPerEvent = 5) {
 export async function resolveAudienceContacts(filters: ContactSearchFilters) {
   return getSearchableContacts(filters);
 }
+
+export type ContactComment = {
+  id: string;
+  eventId: string;
+  eventName: string;
+  authorName: string;
+  authorTeam: string;
+  rating: number | null;
+  body: string;
+  createdAt: string;
+};
+
+export async function getContactComments(contactId: string): Promise<ContactComment[]> {
+  const supabase = createSupabaseAdminClient();
+  const result = await supabase
+    .from("contact_comments")
+    .select("id, event_id, author_name, author_team, rating, body, created_at, events(name)")
+    .eq("contact_id", contactId)
+    .order("created_at", { ascending: false });
+  if (result.error) return [];
+  return (result.data ?? []).map((row) => {
+    const r = row as Record<string, unknown>;
+    const ev = r.events as { name?: string } | null;
+    return {
+      id: String(r.id),
+      eventId: String(r.event_id ?? ""),
+      eventName: ev?.name ?? "",
+      authorName: String(r.author_name ?? ""),
+      authorTeam: String(r.author_team ?? ""),
+      rating: (r.rating as number | null) ?? null,
+      body: String(r.body ?? ""),
+      createdAt: String(r.created_at ?? ""),
+    };
+  });
+}
