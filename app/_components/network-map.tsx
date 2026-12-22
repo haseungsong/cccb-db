@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 
-export type NetNode = { id: string; label: string; kind: "person" | "company" | "event"; score: number; sub: string; href?: string; photoUrl?: string | null };
+export type NetNode = { id: string; label: string; kind: "person" | "company" | "event"; score: number; sub: string; href?: string; photoUrl?: string | null; detail?: string; meta?: string };
 export type NetEdge = { a: string; b: string; weight: number };
 
 type Placed = NetNode & { x: number; y: number; vx: number; vy: number; degree: number };
@@ -114,6 +114,18 @@ export default function NetworkMap({ nodes, edges }: { nodes: NetNode[]; edges: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathFrom, pathTo, edges]);
   const pathSet = path && path.length ? new Set(path) : null;
+  const suggestions = useMemo(() => {
+    const people = [...placed].filter((n) => n.kind === "person").sort((a, b) => b.degree - a.degree);
+    const companies = [...placed].filter((n) => n.kind === "company").sort((a, b) => b.degree - a.degree);
+    const events = [...placed].filter((n) => n.kind === "event").sort((a, b) => b.degree - a.degree);
+    const out: { label: string; from: string; to: string }[] = [];
+    if (people[0] && companies[0]) out.push({ label: `다리 역할 → 최대 기관`, from: people[0].label, to: companies[0].label });
+    if (people[1] && companies[1]) out.push({ label: `핵심 인사 → 주요 기관`, from: people[1].label, to: companies[1].label });
+    if (people[0] && events[0]) out.push({ label: `다리 역할 → 큰 행사`, from: people[0].label, to: events[0].label });
+    const weak = [...people].reverse().find((n) => n.degree >= 1);
+    if (weak && companies[0]) out.push({ label: `연결 약한 사람 → 최대 기관`, from: weak.label, to: companies[0].label });
+    return out;
+  }, [placed]);
   const bridges = [...placed].filter((n) => n.kind === "person").sort((a, b) => b.degree - a.degree).slice(0, 8);
 
   const toSvg = (ev: React.PointerEvent) => {
@@ -173,6 +185,10 @@ export default function NetworkMap({ nodes, edges }: { nodes: NetNode[]; edges: 
           <input value={pathFrom} onChange={(e) => setPathFrom(e.target.value)} placeholder="출발 사람·기관" className="w-44 rounded-full border border-rose-200 bg-white px-3 py-1.5 text-sm" />
           <span className="text-rose-400">→</span>
           <input value={pathTo} onChange={(e) => setPathTo(e.target.value)} placeholder="도착 사람·기관" className="w-44 rounded-full border border-rose-200 bg-white px-3 py-1.5 text-sm" />
+          <div className="flex w-full flex-wrap gap-1.5">
+            <span className="text-xs font-bold text-rose-700">추천 예시:</span>
+            {suggestions.map((sug) => <button key={sug.label} onClick={() => { setPathFrom(sug.from); setPathTo(sug.to); }} className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-rose-800 shadow-sm">{sug.label}: {sug.from} → {sug.to}</button>)}
+          </div>
           {path && path.length ? <span className="text-sm font-semibold text-rose-900">{path.map((id) => byId.get(id)?.label).join(" → ")}</span> : path && !path.length ? <span className="text-sm text-rose-700">아직 연결 경로가 없어요. 약력 단서가 쌓이면 생겨요.</span> : <span className="text-xs text-rose-700">누구를 통하면 닿는지 최단 경로를 보여줘요</span>}
         </div>
         <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -266,6 +282,27 @@ export default function NetworkMap({ nodes, edges }: { nodes: NetNode[]; edges: 
           </div>
         </div>
       </aside>
+      {selected && selected.kind === "person" ? (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-3 sm:items-center" onClick={() => setSelectedId(null)}>
+          <div className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start gap-4">
+              {selected.photoUrl ? <img src={selected.photoUrl} alt="" className="h-20 w-20 rounded-2xl object-cover" /> : <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-cyan-100 text-2xl font-black text-cyan-800">{selected.label.slice(0, 1)}</div>}
+              <div className="min-w-0 flex-1">
+                <div className="text-xs font-bold text-cyan-700">사람 · 연결 {selected.degree}개</div>
+                <h3 className="truncate text-2xl font-black text-slate-950">{selected.label}</h3>
+                <p className="text-sm text-slate-600">{selected.sub}</p>
+                {selected.meta ? <p className="mt-1 text-xs font-semibold text-slate-500">{selected.meta}</p> : null}
+              </div>
+              <button onClick={() => setSelectedId(null)} className="rounded-full bg-slate-100 px-3 py-1 font-bold">×</button>
+            </div>
+            {selected.detail ? <div className="mt-4 whitespace-pre-line rounded-2xl bg-slate-50 p-4 text-sm leading-6 text-slate-700">{selected.detail}</div> : <p className="mt-4 rounded-2xl bg-slate-50 p-4 text-sm text-slate-500">아직 약력이 없어요. 자동 수집으로 채워지는 중이에요.</p>}
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {selectedLinks.map((n) => <button key={n.id} onClick={() => setSelectedId(n.id)} className="rounded-full border border-slate-200 px-2.5 py-1 text-xs font-semibold">{n.label}</button>)}
+            </div>
+            {selected.href ? <a href={selected.href} className="mt-5 block rounded-full bg-cyan-700 py-3 text-center font-bold text-white">연락처 상세 열기</a> : null}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

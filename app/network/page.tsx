@@ -15,7 +15,7 @@ export default async function NetworkPage() {
   const topEvents = [...events].sort((a, b) => b.attendeeCount - a.attendeeCount).slice(0, 15);
 
   const nodes: NetNode[] = [
-    ...topPeople.map((c) => ({ id: c.id, label: c.name, kind: "person" as const, score: c.coreScore, sub: `${c.company || "기관 없음"} · 핵심 점수 ${c.coreScore} · 행사 ${c.events.length}회 · 담당 ${c.ownerStaff || "미지정"}`, href: `/cards/${c.id}`, photoUrl: c.photoUrl })),
+    ...topPeople.map((c) => ({ id: c.id, label: c.name, kind: "person" as const, score: c.coreScore, sub: `${c.company || "기관 없음"} · 핵심 점수 ${c.coreScore} · 행사 ${c.events.length}회 · 담당 ${c.ownerStaff || "미지정"}`, href: `/cards/${c.id}`, photoUrl: c.photoUrl, detail: [c.profileSummary, c.networkClues ? `네트워킹 단서: ${c.networkClues}` : "", c.interests ? `관심사: ${c.interests}` : ""].filter(Boolean).join("\n"), meta: `관계 점수 ${c.relationshipScore} · 담당 ${c.ownerStaff || "미지정"}${c.email ? " · 이메일 있음" : ""}${c.phone ? " · 전화 있음" : ""}` })),
     ...topCompanies.map(([name, count]) => ({ id: `company:${name}`, label: name, kind: "company" as const, score: count, sub: `연락처 ${count}명`, href: `/cards?query=${encodeURIComponent(name)}` })),
     ...topEvents.map((e) => ({ id: `event:${e.id}`, label: e.name, kind: "event" as const, score: e.attendeeCount, sub: `참가자 ${e.attendeeCount}명 · 참석 확인 ${e.attendedCount}명`, href: "/events" })),
   ];
