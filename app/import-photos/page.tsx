@@ -7,7 +7,7 @@ export default function ImportPhotosPage() {
   const [busy, setBusy] = useState(false);
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 py-10">
+    <main className="flex w-full flex-col gap-4 px-4 py-4 xl:px-6">
       <h1 className="text-3xl font-semibold text-slate-950">인플루언서 사진 일괄 등록</h1>
       <p className="text-sm leading-6 text-slate-600">
         파일 이름이 인스타그램 계정명인 사진 파일들을 선택하세요. 예: 계정명이

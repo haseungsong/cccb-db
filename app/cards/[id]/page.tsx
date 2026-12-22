@@ -36,7 +36,7 @@ export default async function CardDetailPage({
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-8 px-6 py-10">
+    <main className="flex w-full flex-col gap-4 px-4 py-4 xl:px-6">
       <Link
         href="/cards"
         className="text-sm font-semibold text-cyan-700 hover:text-cyan-800"
@@ -44,7 +44,7 @@ export default async function CardDetailPage({
         ← 목록으로 돌아가기
       </Link>
 
-      <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+      <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm xl:p-6">
         <div className="flex flex-col gap-6 md:flex-row md:items-center">
           {contact.profileImages[0]?.signedUrl ? (
             <Image
@@ -176,10 +176,10 @@ export default async function CardDetailPage({
         </section>
       ) : null}
 
-      <section className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
+      <section className="grid gap-4 xl:grid-cols-[0.9fr_1.1fr] 2xl:grid-cols-[0.8fr_1.2fr]">
         <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
           <h2 className="text-lg font-semibold text-slate-950">연락처 정보</h2>
-          <dl className="mt-5 grid gap-4 sm:grid-cols-2">
+          <dl className="mt-4 grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
             <div className="rounded-2xl bg-slate-50 p-4">
               <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 이메일
@@ -486,7 +486,7 @@ export default async function CardDetailPage({
         </div>
       </section>
 
-      <section className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
+      <section className="grid gap-4 xl:grid-cols-[0.9fr_1.1fr] 2xl:grid-cols-[0.8fr_1.2fr]">
         <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
           <h2 className="text-lg font-semibold text-slate-950">접촉 이력 / 팔로업</h2>
           <p className="mt-2 text-sm leading-6 text-slate-600">
@@ -594,7 +594,7 @@ export default async function CardDetailPage({
         </article>
       </section>
 
-      <section className="grid gap-6 lg:grid-cols-[1fr_1fr]">
+      <section className="grid gap-4 xl:grid-cols-2">
         <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
           <h2 className="text-lg font-semibold text-slate-950">명함 OCR 데이터</h2>
 
