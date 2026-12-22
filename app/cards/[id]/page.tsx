@@ -36,7 +36,7 @@ export default async function CardDetailPage({
   }
 
   return (
-    <main className="flex w-full flex-col gap-4 px-4 py-4 xl:px-6">
+    <main className="flex w-full flex-col gap-3 px-4 py-3 xl:px-6">
       <Link
         href="/cards"
         className="text-sm font-semibold text-cyan-700 hover:text-cyan-800"
@@ -44,25 +44,24 @@ export default async function CardDetailPage({
         ← 목록으로 돌아가기
       </Link>
 
-      <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm xl:p-6">
-        <div className="flex flex-col gap-6 md:flex-row md:items-center">
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center">
           {contact.profileImages[0]?.signedUrl ? (
-            <Image
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
               src={contact.profileImages[0].signedUrl}
               alt={contact.name}
-              width={128}
-              height={128}
-              className="h-32 w-32 rounded-3xl object-cover"
+              className="h-24 w-24 shrink-0 rounded-2xl object-cover"
             />
           ) : (
-            <div className="flex h-32 w-32 items-center justify-center rounded-3xl bg-slate-200 text-sm font-semibold text-slate-600">
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-slate-200 text-sm font-semibold text-slate-600">
               사진 없음
             </div>
           )}
 
           <div className="space-y-3">
             <div>
-              <h1 className="text-3xl font-semibold text-slate-950">
+              <h1 className="text-2xl font-bold text-slate-950">
                 {contact.name}
               </h1>
               <p className="mt-2 text-base text-slate-600">
@@ -137,19 +136,19 @@ export default async function CardDetailPage({
       </section>
 
       {contact.isInfluencer || contact.instagramHandle ? (
-        <section className="rounded-3xl border border-violet-200 bg-violet-50 p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-950">인플루언서 정보</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-3 text-sm">
-            <div className="rounded-2xl bg-white p-4">
+        <section className="rounded-2xl border border-violet-200 bg-violet-50 p-4 shadow-sm">
+          <h2 className="text-base font-bold text-slate-950">인플루언서 정보</h2>
+          <div className="mt-3 grid gap-3 sm:grid-cols-3 text-sm">
+            <div className="rounded-xl bg-white px-3 py-2">
               <div className="text-xs font-semibold text-slate-500">인스타그램</div>
               <div className="mt-1 font-semibold text-slate-950">{contact.instagramHandle ? `@${contact.instagramHandle}` : "미등록"}</div>
             </div>
-            <div className="rounded-2xl bg-white p-4">
+            <div className="rounded-xl bg-white px-3 py-2">
               <div className="text-xs font-semibold text-slate-500">팔로워</div>
               <div className="mt-1 text-xl font-bold text-violet-700">{contact.followersCount ? formatFollowers(contact.followersCount) : "미확인"}</div>
               {contact.followersCount ? <div className="text-xs text-slate-500">{contact.followersCount.toLocaleString()}명</div> : null}
             </div>
-            <div className="rounded-2xl bg-white p-4">
+            <div className="rounded-xl bg-white px-3 py-2">
               <div className="text-xs font-semibold text-slate-500">마지막 갱신</div>
               <div className="mt-1 font-semibold text-slate-950">{contact.followersUpdatedAt ? new Date(contact.followersUpdatedAt).toLocaleDateString("ko-KR") : "-"}</div>
               <div className="text-xs text-slate-500">사진 가져오기를 누르면 팔로워도 함께 갱신돼요</div>
@@ -159,9 +158,9 @@ export default async function CardDetailPage({
       ) : null}
 
       {contact.profileSummary || contact.currentRole || contact.recentActivity ? (
-        <section className="rounded-3xl border border-cyan-200 bg-cyan-50 p-6 shadow-sm">
+        <section className="rounded-2xl border border-cyan-200 bg-cyan-50 p-4 shadow-sm">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-lg font-semibold text-slate-950">프로필 · 약력</h2>
+            <h2 className="text-base font-bold text-slate-950">프로필 · 약력</h2>
             {contact.enrichedAt ? (
               <span className="text-xs text-slate-500">{new Date(contact.enrichedAt).toLocaleDateString("ko-KR")} 기준 업데이트</span>
             ) : null}
@@ -176,83 +175,83 @@ export default async function CardDetailPage({
         </section>
       ) : null}
 
-      <section className="grid gap-4 xl:grid-cols-[0.9fr_1.1fr] 2xl:grid-cols-[0.8fr_1.2fr]">
-        <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-950">연락처 정보</h2>
-          <dl className="mt-4 grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
-            <div className="rounded-2xl bg-slate-50 p-4">
+      <section className="grid gap-3 xl:grid-cols-[0.9fr_1.1fr] 2xl:grid-cols-[0.8fr_1.2fr]">
+        <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <h2 className="text-base font-bold text-slate-950">연락처 정보</h2>
+          <dl className="mt-3 grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+            <div className="rounded-xl bg-slate-50 px-3 py-2">
               <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 이메일
               </dt>
-              <dd className="mt-2 break-words text-sm text-slate-900">
+              <dd className="mt-0.5 break-words text-sm text-slate-900">
                 {contact.email}
               </dd>
             </div>
-            <div className="rounded-2xl bg-slate-50 p-4">
+            <div className="rounded-xl bg-slate-50 px-3 py-2">
               <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 전화번호
               </dt>
-              <dd className="mt-2 text-sm text-slate-900">{contact.phone}</dd>
+              <dd className="mt-0.5 text-sm text-slate-900">{contact.phone}</dd>
             </div>
-            <div className="rounded-2xl bg-slate-50 p-4">
+            <div className="rounded-xl bg-slate-50 px-3 py-2">
               <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 도시
               </dt>
-              <dd className="mt-2 text-sm text-slate-900">{contact.city}</dd>
+              <dd className="mt-0.5 text-sm text-slate-900">{contact.city}</dd>
             </div>
-            <div className="rounded-2xl bg-slate-50 p-4">
+            <div className="rounded-xl bg-slate-50 px-3 py-2">
               <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 담당자
               </dt>
-              <dd className="mt-2 text-sm text-slate-900">
+              <dd className="mt-0.5 text-sm text-slate-900">
                 {contact.ownerStaff || "미지정"}
               </dd>
             </div>
-            <div className="rounded-2xl bg-slate-50 p-4">
+            <div className="rounded-xl bg-slate-50 px-3 py-2">
               <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 직책
               </dt>
-              <dd className="mt-2 text-sm text-slate-900">
+              <dd className="mt-0.5 text-sm text-slate-900">
                 {contact.jobTitle || "-"}
               </dd>
             </div>
-            <div className="rounded-2xl bg-slate-50 p-4">
+            <div className="rounded-xl bg-slate-50 px-3 py-2">
               <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 웹/소셜
               </dt>
-              <dd className="mt-2 break-words text-sm text-slate-900">
+              <dd className="mt-0.5 break-words text-sm text-slate-900">
                 {contact.website || "-"}
               </dd>
             </div>
-            <div className="rounded-2xl bg-slate-50 p-4 sm:col-span-2">
+            <div className="rounded-xl bg-slate-50 px-3 py-2 sm:col-span-2">
               <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 주소
               </dt>
-              <dd className="mt-2 break-words text-sm text-slate-900">
+              <dd className="mt-0.5 break-words text-sm text-slate-900">
                 {contact.address || "-"}
               </dd>
             </div>
-            <div className="rounded-2xl bg-slate-50 p-4">
+            <div className="rounded-xl bg-slate-50 px-3 py-2">
               <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 원본 시트
               </dt>
-              <dd className="mt-2 text-sm text-slate-900">
+              <dd className="mt-0.5 text-sm text-slate-900">
                 {contact.sourceSheets.join(", ") || "-"}
               </dd>
             </div>
-            <div className="rounded-2xl bg-slate-50 p-4">
+            <div className="rounded-xl bg-slate-50 px-3 py-2">
               <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 데이터 출처
               </dt>
-              <dd className="mt-2 text-sm text-slate-900">
+              <dd className="mt-0.5 text-sm text-slate-900">
                 {contact.sourceType}
               </dd>
             </div>
-            <div className="rounded-2xl bg-slate-50 p-4">
+            <div className="rounded-xl bg-slate-50 px-3 py-2">
               <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 협력 수위
               </dt>
-              <dd className="mt-2">
+              <dd className="mt-0.5">
                 {contact.cooperationLevel ? (
                   <span className="inline-flex rounded-full bg-rose-100 px-3 py-1 text-sm font-semibold text-rose-800">
                     문화원 협력 {contact.cooperationLevel}
@@ -262,11 +261,11 @@ export default async function CardDetailPage({
                 )}
               </dd>
             </div>
-            <div className="rounded-2xl bg-slate-50 p-4 sm:col-span-2">
+            <div className="rounded-xl bg-slate-50 px-3 py-2 sm:col-span-2">
               <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 태그
               </dt>
-              <dd className="mt-2 flex flex-wrap gap-2 text-sm text-slate-900">
+              <dd className="mt-0.5 flex flex-wrap gap-2 text-sm text-slate-900">
                 {contact.tags.length > 0
                   ? contact.tags.map((tag) => (
                       <span
@@ -282,15 +281,15 @@ export default async function CardDetailPage({
           </dl>
         </article>
 
-        <article id="history" className="rounded-3xl border border-rose-200 bg-rose-50 p-6 shadow-sm lg:col-span-2">
-          <h2 className="text-lg font-semibold text-slate-950">관계 히스토리 · 담당자 코멘트</h2>
+        <article id="history" className="order-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 shadow-sm xl:col-span-2">
+          <h2 className="text-base font-bold text-slate-950">관계 히스토리 · 담당자 코멘트</h2>
           <p className="mt-1 text-sm text-slate-600">
             관계 점수 {contact.relationshipScore} · 행사 참석 {contact.eventLinks.length}회 · 코멘트 {comments.length}개 · 다음 액션: {contact.nextAction}
             {comments.some((c) => c.rating)
               ? ` · 평균 별점 ${(comments.filter((c) => c.rating).reduce((sum, c) => sum + (c.rating ?? 0), 0) / comments.filter((c) => c.rating).length).toFixed(1)}`
               : ""}
           </p>
-          <form action={addContactCommentAction} className="mt-4 space-y-3 rounded-2xl bg-white p-4">
+          <form action={addContactCommentAction} className="mt-4 space-y-3 rounded-xl bg-white px-3 py-2">
             <input type="hidden" name="contactId" value={contact.id} />
             <div className="grid gap-3 md:grid-cols-[1fr_140px]">
               <select name="eventId" className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm">
@@ -339,14 +338,14 @@ export default async function CardDetailPage({
           )}
         </article>
 
-        <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-950">행사 이력</h2>
+        <article className="order-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <h2 className="text-base font-bold text-slate-950">행사 이력</h2>
           {contact.eventLinks.length === 0 ? (
-            <div className="mt-5 rounded-2xl bg-slate-50 p-4 text-sm text-slate-500">
+            <div className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-500">
               연결된 행사가 없습니다.
             </div>
           ) : (
-            <ul className="mt-5 space-y-3">
+            <ul className="mt-3 space-y-3">
               {contact.eventLinks.map((eventLink) => (
                 <li
                   key={eventLink.id}
@@ -382,7 +381,7 @@ export default async function CardDetailPage({
             </ul>
           )}
 
-          <form action={addContactToEventAction} className="mt-5 space-y-3 rounded-2xl bg-slate-50 p-4">
+          <form action={addContactToEventAction} className="mt-3 space-y-3 rounded-xl bg-slate-50 px-3 py-2">
             <input type="hidden" name="contactId" value={contact.id} />
             <input type="hidden" name="redirectTo" value={`/cards/${contact.id}`} />
             <h3 className="font-semibold text-slate-900">행사 연결 추가</h3>
@@ -425,12 +424,12 @@ export default async function CardDetailPage({
         </article>
       </section>
 
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-semibold text-slate-950">최근 변경 이력</h2>
+      <details className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <summary className="cursor-pointer text-base font-bold text-slate-950">최근 변경 이력</summary>
         <p className="mt-2 text-sm leading-6 text-slate-600">
           어떤 담당자가 언제 수정하거나 OCR/검수/팔로업을 처리했는지 확인할 수 있습니다.
         </p>
-        <div className="mt-5 space-y-3">
+        <div className="mt-3 space-y-3">
           {activity.map((item) => (
             <div key={item.id} className="rounded-2xl bg-slate-50 px-4 py-4 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -446,15 +445,15 @@ export default async function CardDetailPage({
             </div>
           ))}
           {activity.length === 0 ? (
-            <div className="rounded-2xl bg-slate-50 p-4 text-sm text-slate-500">
+            <div className="rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-500">
               아직 저장된 변경 이력이 없습니다.
             </div>
           ) : null}
         </div>
-      </section>
+      </details>
 
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-semibold text-slate-950">연락처 정보 수정</h2>
+      <details className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <summary className="cursor-pointer text-base font-bold text-slate-950">연락처 정보 수정</summary>
         <p className="mt-2 text-sm leading-6 text-slate-600">
           OCR 결과나 엑셀 매핑이 완벽하지 않은 경우 여기서 직접 보정하면 됩니다.
         </p>
@@ -484,16 +483,16 @@ export default async function CardDetailPage({
             }}
           />
         </div>
-      </section>
+      </details>
 
-      <section className="grid gap-4 xl:grid-cols-[0.9fr_1.1fr] 2xl:grid-cols-[0.8fr_1.2fr]">
-        <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-950">접촉 이력 / 팔로업</h2>
+      <section className="grid gap-3 xl:grid-cols-[0.9fr_1.1fr] 2xl:grid-cols-[0.8fr_1.2fr]">
+        <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <h2 className="text-base font-bold text-slate-950">접촉 이력 / 팔로업</h2>
           <p className="mt-2 text-sm leading-6 text-slate-600">
             마지막 연락 내용과 다음 후속 일정을 기록해 두면 다음 행사 준비 때 우선순위 추천에도 반영됩니다.
           </p>
 
-          <div className="mt-5 space-y-3">
+          <div className="mt-3 space-y-3">
             {followups.map((followup) => (
               <div key={followup.id} className="rounded-2xl border border-slate-200 p-4 text-sm">
                 <div className="flex items-start justify-between gap-4">
@@ -530,16 +529,16 @@ export default async function CardDetailPage({
               </div>
             ))}
             {followups.length === 0 ? (
-              <div className="rounded-2xl bg-slate-50 p-4 text-sm text-slate-500">
+              <div className="rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-500">
                 아직 접촉 이력이 없습니다.
               </div>
             ) : null}
           </div>
         </article>
 
-        <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-950">새 팔로업 추가</h2>
-          <form action={createContactFollowupAction} className="mt-5 space-y-3">
+        <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <h2 className="text-base font-bold text-slate-950">새 팔로업 추가</h2>
+          <form action={createContactFollowupAction} className="mt-3 space-y-3">
             <input type="hidden" name="contactId" value={contact.id} />
             <input type="hidden" name="redirectTo" value={`/cards/${contact.id}`} />
             <div className="grid gap-3 md:grid-cols-2">
@@ -594,16 +593,16 @@ export default async function CardDetailPage({
         </article>
       </section>
 
-      <section className="grid gap-4 xl:grid-cols-2">
-        <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-950">명함 OCR 데이터</h2>
+      <section className="grid gap-3 xl:grid-cols-2">
+        <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <h2 className="text-base font-bold text-slate-950">명함 OCR 데이터</h2>
 
           {contact.businessCards.length === 0 ? (
-            <div className="mt-5 rounded-2xl bg-slate-50 p-4 text-sm text-slate-500">
+            <div className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-500">
               연결된 명함 OCR 데이터가 없습니다.
             </div>
           ) : (
-            <div className="mt-5 space-y-4">
+            <div className="mt-3 space-y-4">
               {contact.businessCards.map((card) => (
                 <div
                   key={card.id}
@@ -656,7 +655,7 @@ export default async function CardDetailPage({
                     ) : null}
                   </div>
 
-                  <div className="mt-4 grid gap-3">
+                  <div className="mt-3 grid gap-3">
                     {card.extractedEntries.map((entry) => (
                       <div
                         key={`${card.id}-${entry.key}`}
@@ -683,19 +682,19 @@ export default async function CardDetailPage({
           )}
         </article>
 
-        <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-950">원본 엑셀 행</h2>
+        <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <h2 className="text-base font-bold text-slate-950">원본 엑셀 행</h2>
           <p className="mt-2 text-sm leading-6 text-slate-600">
             정제 결과가 완벽하지 않아도, 원본 행을 그대로 확인할 수 있게
             남겨두었습니다. 검색과 검수에 활용하면 좋습니다.
           </p>
 
           {contact.rawLegacyRows.length === 0 ? (
-            <div className="mt-5 rounded-2xl bg-slate-50 p-4 text-sm text-slate-500">
+            <div className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-500">
               연결된 원본 행이 없습니다.
             </div>
           ) : (
-            <div className="mt-5 space-y-4">
+            <div className="mt-3 space-y-4">
               {contact.rawLegacyRows.map((row) => (
                 <div
                   key={row.id}
@@ -710,7 +709,7 @@ export default async function CardDetailPage({
                     </span>
                   </div>
 
-                  <div className="mt-4 grid gap-3">
+                  <div className="mt-3 grid gap-3">
                     {row.rawEntries.map((entry) => (
                       <div
                         key={`${row.id}-${entry.key}`}
