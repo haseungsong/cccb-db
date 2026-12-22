@@ -75,7 +75,7 @@ export default async function Home() {
   ];
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
+    <main className="flex w-full flex-col gap-4 px-4 py-4 xl:px-6">
       <section className="grid gap-6 xl:grid-cols-[1.35fr_0.9fr]">
         <article className="rounded-[2rem] border border-slate-200 bg-white p-8 shadow-sm">
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-cyan-700">
@@ -180,7 +180,7 @@ export default async function Home() {
         </article>
       </section>
 
-      <section className="grid gap-6 lg:grid-cols-2">
+      <section className="grid gap-4 xl:grid-cols-2">
         <article className="rounded-3xl border border-amber-200 bg-amber-50 p-6 shadow-sm">
           <h2 className="text-xl font-semibold text-slate-950">연말 명함 정리</h2>
           <p className="mt-2 text-sm leading-6 text-slate-600">
@@ -243,7 +243,7 @@ export default async function Home() {
         </article>
       </section>
 
-      <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+      <section className="grid gap-4 xl:grid-cols-[1.3fr_0.9fr]">
         <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <div>

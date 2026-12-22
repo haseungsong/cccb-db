@@ -84,7 +84,7 @@ export default function ImportPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-8 px-6 py-10">
+    <main className="flex w-full flex-col gap-4 px-4 py-4 xl:px-6">
       <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
         <h1 className="text-3xl font-semibold text-slate-950">
           기존 문화원 엑셀 구조 분석

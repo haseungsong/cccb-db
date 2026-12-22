@@ -60,7 +60,7 @@ export default async function CardsPage({
   ];
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-8 px-4 py-6 sm:px-6 sm:py-10">
+    <main className="flex w-full flex-col gap-4 px-4 py-4 xl:px-6">
       <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
         <h1 className="text-3xl font-semibold text-slate-950">
           통합 연락처 목록
@@ -265,7 +265,7 @@ export default async function CardsPage({
             </form>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             <div className="rounded-2xl bg-slate-50 p-4 text-sm text-slate-700">
               <p className="font-semibold text-slate-900">카테고리 예시</p>
               <p className="mt-2 leading-6 text-slate-600">
