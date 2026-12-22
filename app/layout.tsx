@@ -5,6 +5,7 @@ import { signOutAction } from "@/app/auth/actions";
 import { getOptionalActorContext } from "@/lib/auth/actor";
 import { PwaRegister } from "@/app/_components/pwa-register";
 import { BottomNav, SidebarNav } from "@/app/_components/nav-links";
+import { getStaffOverview } from "@/lib/contacts/queries";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -36,6 +37,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const actor = await getOptionalActorContext();
+  const staffOverview = actor ? await getStaffOverview().catch(() => null) : null;
 
   return (
     <html
@@ -96,6 +98,30 @@ export default async function RootLayout({
               <span className="text-xs text-slate-500">문화원 통합 명함 DB</span>
             </Link>
             <SidebarNav />
+            {staffOverview ? (
+              <div className="mt-5 min-h-0 flex-1 overflow-y-auto border-t border-slate-200 pt-4">
+                <div className="px-2 text-xs font-bold uppercase tracking-wide text-slate-400">담당자별 관리</div>
+                <div className="mt-2 space-y-0.5">
+                  {staffOverview.staff.map((staff) => (
+                    <Link
+                      key={staff.name}
+                      href={`/cards?owner=${encodeURIComponent(staff.name)}`}
+                      className="flex items-center justify-between rounded-xl px-2 py-1.5 text-sm text-slate-700 hover:bg-cyan-50 hover:text-cyan-900"
+                    >
+                      <span className="font-medium">{staff.name}</span>
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-600">{staff.count}</span>
+                    </Link>
+                  ))}
+                  <Link
+                    href="/cards?missing=owner"
+                    className="flex items-center justify-between rounded-xl px-2 py-1.5 text-sm font-semibold text-amber-800 hover:bg-amber-50"
+                  >
+                    <span>담당 미지정</span>
+                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold">{staffOverview.unassigned}</span>
+                  </Link>
+                </div>
+              </div>
+            ) : null}
             <div className="mt-auto border-t border-slate-200 pt-4 text-sm">
               <div className="px-2 font-semibold text-slate-950">{actor.displayName}</div>
               {actor.teamName ? <div className="px-2 text-xs text-slate-500">{actor.teamName}</div> : null}

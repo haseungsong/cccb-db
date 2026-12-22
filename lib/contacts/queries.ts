@@ -1047,6 +1047,22 @@ export async function getContactFormOptions() {
   };
 }
 
+export async function getStaffOverview() {
+  const { contacts } = await getAllContactItems();
+  const counts = new Map<string, number>();
+  let unassigned = 0;
+  for (const contact of contacts) {
+    if (contact.ownerStaff) counts.set(contact.ownerStaff, (counts.get(contact.ownerStaff) ?? 0) + 1);
+    else unassigned += 1;
+  }
+  return {
+    staff: Array.from(counts.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count),
+    unassigned,
+  };
+}
+
 export async function getEventsOverview() {
   const dataset = await loadContactDataset();
   const contacts = buildContactListItems(dataset);
