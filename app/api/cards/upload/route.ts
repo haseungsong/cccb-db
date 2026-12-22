@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getOptionalActorContext } from "@/lib/auth/actor";
 import { scoreContactMatch, type ExistingContactCandidate } from "@/lib/contacts/mergeContact";
-import { createPreviewImage } from "@/lib/image/prepareImage";
+import { createOcrImage, createPreviewImage } from "@/lib/image/prepareImage";
 import { normalizeBusinessCard } from "@/lib/ocr/normalizeCard";
 import { runGoogleVisionOCR } from "@/lib/ocr/googleVision";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -186,13 +186,14 @@ async function analyzeSingleFile(
     uploadBatchLabel,
     index,
   );
-  const rawText = await runGoogleVisionOCR(originalBuffer);
+  const ocrBuffer = await createOcrImage(originalBuffer).catch(() => originalBuffer);
+  const rawText = await runGoogleVisionOCR(ocrBuffer);
 
   if (!rawText.trim()) {
     throw new Error("이미지에서 읽을 수 있는 텍스트를 찾지 못했습니다. 더 선명한 명함 사진으로 다시 시도해 주세요.");
   }
 
-  const normalized = await normalizeBusinessCard(rawText);
+  const normalized = await normalizeBusinessCard(rawText, ocrBuffer);
 
   return {
     clientId,

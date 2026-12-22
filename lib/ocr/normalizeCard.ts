@@ -66,7 +66,7 @@ function parseJsonContent(content: string) {
   return JSON.parse(withoutFence);
 }
 
-export async function normalizeBusinessCard(rawText: string) {
+export async function normalizeBusinessCard(rawText: string, imageBuffer?: Buffer) {
   const env = readServerEnv();
   const client = new OpenAI({ apiKey: env.OPENAI_API_KEY });
 
@@ -90,7 +90,21 @@ export async function normalizeBusinessCard(rawText: string) {
         },
         {
           role: "user",
-          content: rawText,
+          content: imageBuffer
+            ? [
+                {
+                  type: "text" as const,
+                  text: `Business card image attached. OCR text from Google Vision:\n${rawText}\n\nCross-check the image against the OCR text. Trust the image for accents and layout (largest name, title under name). If a field is uncertain, still give your best reading and mention the uncertain field names in notes.`,
+                },
+                {
+                  type: "image_url" as const,
+                  image_url: {
+                    url: `data:image/jpeg;base64,${imageBuffer.toString("base64")}`,
+                    detail: "high" as const,
+                  },
+                },
+              ]
+            : rawText,
         },
       ],
     });
@@ -102,9 +116,34 @@ export async function normalizeBusinessCard(rawText: string) {
     }
 
     const parsed = parseJsonContent(content);
-    return normalizedCardSchema.parse(parsed);
+    return validateCard(normalizedCardSchema.parse(parsed));
   } catch (error) {
     const reason = error instanceof Error ? error.message : "unknown";
-    return buildFallbackCard(rawText, reason);
+    return validateCard(buildFallbackCard(rawText, reason));
   }
+}
+
+function normalizeBrazilPhone(value: string) {
+  const digits = value.replace(/\D/g, "");
+  if (!digits) return value;
+  const national = digits.startsWith("55") && digits.length > 11 ? digits.slice(2) : digits;
+  if (national.length === 11) {
+    return `+55 (${national.slice(0, 2)}) ${national.slice(2, 7)}-${national.slice(7)}`;
+  }
+  if (national.length === 10) {
+    return `+55 (${national.slice(0, 2)}) ${national.slice(2, 6)}-${national.slice(6)}`;
+  }
+  return value;
+}
+
+function validateCard(card: NormalizedCard): NormalizedCard {
+  const email = extractEmail(card.email) || extractEmail(card.notes);
+  return {
+    ...card,
+    email: email.toLowerCase(),
+    phone: normalizeBrazilPhone(card.phone),
+    website: card.website.replace(/^https?:\/\//i, "").replace(/\/$/, ""),
+    name: card.name.trim(),
+    company: card.company.trim(),
+  };
 }

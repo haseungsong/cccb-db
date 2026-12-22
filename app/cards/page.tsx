@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { SearchAutocomplete } from "@/app/_components/search-autocomplete";
-import { sendContactExportEmailAction } from "@/app/actions";
+import { bulkFetchInstagramPhotosAction, sendContactExportEmailAction } from "@/app/actions";
+import { ContactAvatar } from "@/app/_components/contact-avatar";
+import { CopyEmailsButton } from "@/app/_components/copy-emails-button";
+import { formatFollowers } from "@/lib/contacts/instagram";
 import { getSearchableContacts, getSearchFacets } from "@/lib/contacts/queries";
 import { buildContactSearchParams, normalizeContactSearchFilters } from "@/lib/contacts/search";
 
@@ -28,6 +31,8 @@ export default async function CardsPage({
     cooperation?: string;
     exportStatus?: string;
     emailedTo?: string;
+    missing?: string;
+    photoBulk?: string;
   }>;
 }) {
   const params = (await searchParams) ?? {};
@@ -172,6 +177,38 @@ export default async function CardsPage({
               >
                 발송 센터로 이동
               </Link>
+              <CopyEmailsButton emails={contacts.map((c) => c.email)} />
+              <form action={bulkFetchInstagramPhotosAction}>
+                <button
+                  type="submit"
+                  className="rounded-full border border-fuchsia-300 bg-fuchsia-100 px-5 py-3 text-sm font-semibold text-fuchsia-900"
+                >
+                  인플루언서 사진 자동 수집 (25명씩)
+                </button>
+              </form>
+            </div>
+            {params.photoBulk ? (
+              <div className="mt-4 rounded-2xl bg-fuchsia-50 px-4 py-3 text-sm text-fuchsia-900">
+                사진 수집 결과: {params.photoBulk.replace("done-", "성공 ").replace("-failed-", "명 · 실패 ")}명
+              </div>
+            ) : null}
+            <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
+              <span className="px-1 py-2 text-slate-500">빈칸 정리:</span>
+              {[
+                ["email", "이메일 없음"],
+                ["phone", "전화 없음"],
+                ["company", "기관 없음"],
+                ["owner", "담당자 없음"],
+                ["photo", "사진 없음"],
+              ].map(([value, label]) => (
+                <Link
+                  key={value}
+                  href={`/cards?missing=${value}`}
+                  className="rounded-full bg-white px-3 py-2 text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100"
+                >
+                  {label}
+                </Link>
+              ))}
             </div>
 
             <form action={sendContactExportEmailAction} className="mt-4 grid gap-3 md:grid-cols-[1fr_auto]">
@@ -235,9 +272,7 @@ export default async function CardsPage({
           >
             <div className="flex flex-col gap-5 md:flex-row md:items-center">
               <div className="flex items-center gap-4">
-                <div className="flex h-[72px] w-[72px] items-center justify-center rounded-2xl bg-slate-200 text-sm font-semibold text-slate-600">
-                  사진 없음
-                </div>
+                <ContactAvatar name={contact.name} photoUrl={contact.photoUrl} />
                 <div>
                   <h2 className="text-xl font-semibold text-slate-950">
                     {contact.name}
@@ -260,7 +295,7 @@ export default async function CardsPage({
                 ) : null}
                 {contact.isInfluencer ? (
                   <span className="rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-700">
-                    인플루언서
+                    인플루언서{contact.followersCount ? ` · 팔로워 ${formatFollowers(contact.followersCount)}` : ""}
                   </span>
                 ) : null}
                 {contact.isMedia ? (

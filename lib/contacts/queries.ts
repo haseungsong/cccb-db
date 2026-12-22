@@ -40,6 +40,9 @@ type ContactRow = {
   owner_staff_id: string | null;
   is_influencer: boolean;
   is_media: boolean;
+  instagram_handle: string | null;
+  followers_count: number | null;
+  followers_updated_at: string | null;
   contact_status: string;
   primary_source_type: string;
   created_at: string;
@@ -131,6 +134,7 @@ export type ContactSearchFilters = {
   hasPhoto?: string;
   status?: string;
   cooperation?: string;
+  missing?: string;
 };
 
 export type ContactListItem = {
@@ -148,6 +152,9 @@ export type ContactListItem = {
   cooperationLevel: string;
   isInfluencer: boolean;
   isMedia: boolean;
+  instagramHandle: string;
+  followersCount: number | null;
+  followersUpdatedAt: string;
   sourceType: string;
   contactStatus: string;
   events: string[];
@@ -159,6 +166,7 @@ export type ContactListItem = {
   legacyRowCount: number;
   hasBusinessCard: boolean;
   hasProfileImage: boolean;
+  photoUrl: string | null;
   searchableText: string;
 };
 
@@ -239,12 +247,17 @@ export type DashboardInsights = {
     pendingCards: number;
     noOwner: number;
     noCategory: number;
+    noEmail: number;
+    noPhone: number;
+    noPhoto: number;
+    withPhoto: number;
   };
   topCategories: Array<{ label: string; count: number }>;
   topOwners: Array<{ label: string; count: number }>;
   topSources: Array<{ label: string; count: number }>;
   topTags: Array<{ label: string; count: number }>;
   recentContacts: ContactListItem[];
+  coreContacts: ContactListItem[];
 };
 
 export type ContactSearchSuggestion = {
@@ -367,25 +380,44 @@ function getSuggestionMatchInfo(contact: ContactListItem, query: string) {
   return null;
 }
 
+async function fetchAllRows<T>(
+  buildQuery: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+): Promise<{ data: T[]; error: unknown }> {
+  const pageSize = 1000;
+  const rows: T[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await buildQuery(from, from + pageSize - 1);
+    if (error) return { data: rows, error };
+    rows.push(...(data ?? []));
+    if (!data || data.length < pageSize) return { data: rows, error: null };
+  }
+}
+
 async function loadContactDataset() {
   const supabase = createSupabaseAdminClient();
-  const contactsWithCooperation = await supabase
-    .from("contacts")
-    .select(
-      "id, name, company, job_title, email, phone, website, address, city, country, cooperation_level, category_id, owner_staff_id, is_influencer, is_media, contact_status, primary_source_type, created_at, updated_at",
-    )
-    .order("updated_at", { ascending: false });
+  const contactsWithCooperation = await fetchAllRows((from, to) =>
+    supabase
+      .from("contacts")
+      .select(
+        "id, name, company, job_title, email, phone, website, address, city, country, cooperation_level, category_id, owner_staff_id, is_influencer, is_media, instagram_handle, followers_count, followers_updated_at, contact_status, primary_source_type, created_at, updated_at",
+      )
+      .order("updated_at", { ascending: false })
+      .range(from, to),
+  );
 
   const contactsResult = isMissingColumnError(
     contactsWithCooperation.error,
     "cooperation_level",
   )
-    ? await supabase
-        .from("contacts")
-        .select(
-          "id, name, company, job_title, email, phone, website, address, city, country, category_id, owner_staff_id, is_influencer, is_media, contact_status, primary_source_type, created_at, updated_at",
-        )
-        .order("updated_at", { ascending: false })
+    ? await fetchAllRows((from, to) =>
+        supabase
+          .from("contacts")
+          .select(
+            "id, name, company, job_title, email, phone, website, address, city, country, category_id, owner_staff_id, is_influencer, is_media, instagram_handle, followers_count, followers_updated_at, contact_status, primary_source_type, created_at, updated_at",
+          )
+          .order("updated_at", { ascending: false })
+          .range(from, to),
+      )
     : contactsWithCooperation;
 
   const [
@@ -406,13 +438,19 @@ async function loadContactDataset() {
       .from("events")
       .select("id, name, event_date, location, source_sheet_name, created_at")
       .order("event_date", { ascending: false, nullsFirst: false }),
-    supabase
-      .from("contact_events")
-      .select("contact_id, event_id, invite_status, attendance_status, notes"),
-    supabase
-      .from("legacy_rows")
-      .select("id, mapped_contact_id, sheet_name, row_number, raw_json")
-      .order("row_number", { ascending: true }),
+    fetchAllRows((from, to) =>
+      supabase
+        .from("contact_events")
+        .select("contact_id, event_id, invite_status, attendance_status, notes")
+        .range(from, to),
+    ),
+    fetchAllRows((from, to) =>
+      supabase
+        .from("legacy_rows")
+        .select("id, mapped_contact_id, sheet_name, row_number, raw_json")
+        .order("row_number", { ascending: true })
+        .range(from, to),
+    ),
     supabase
       .from("business_cards")
       .select(
@@ -423,7 +461,9 @@ async function loadContactDataset() {
       .from("contact_images")
       .select("id, contact_id, storage_path, image_kind, is_primary"),
     supabase.from("tags").select("id, name, color").order("name", { ascending: true }),
-    supabase.from("contact_tags").select("contact_id, tag_id"),
+    fetchAllRows((from, to) =>
+      supabase.from("contact_tags").select("contact_id, tag_id").range(from, to),
+    ),
     supabase.from("event_tags").select("event_id, tag_id"),
   ]);
 
@@ -568,6 +608,9 @@ function buildContactListItems(dataset: Dataset) {
       cooperationLevel,
       isInfluencer: contact.is_influencer,
       isMedia: contact.is_media,
+      instagramHandle: contact.instagram_handle ?? "",
+      followersCount: contact.followers_count,
+      followersUpdatedAt: contact.followers_updated_at ?? "",
       sourceType: contact.primary_source_type,
       contactStatus: contact.contact_status,
       events: Array.from(new Set(events)),
@@ -579,6 +622,7 @@ function buildContactListItems(dataset: Dataset) {
       legacyRowCount: legacyRows.length,
       hasBusinessCard: businessCards.length > 0,
       hasProfileImage: profileImages.length > 0,
+      photoUrl: null,
       searchableText: buildSearchableText([
         contact.name,
         contact.company,
@@ -682,14 +726,43 @@ function applyContactFilters(
       return false;
     }
 
+    if (filters.missing === "email" && contact.email) return false;
+    if (filters.missing === "phone" && contact.phone) return false;
+    if (filters.missing === "company" && contact.company) return false;
+    if (filters.missing === "owner" && contact.ownerStaff) return false;
+    if (filters.missing === "photo" && contact.hasProfileImage) return false;
+
     return true;
   });
+}
+
+async function attachPhotoUrls(contacts: ContactListItem[], dataset: Dataset) {
+  const primaryByContact = new Map<string, string>();
+  dataset.contactImages.forEach((row) => {
+    if (row.image_kind === "profile" && (row.is_primary || !primaryByContact.has(row.contact_id))) {
+      primaryByContact.set(row.contact_id, row.storage_path);
+    }
+  });
+  const wanted = contacts.filter((c) => primaryByContact.has(c.id));
+  if (wanted.length === 0) return contacts;
+  const supabase = createSupabaseAdminClient();
+  const paths = wanted.map((c) => primaryByContact.get(c.id) as string);
+  const { data } = await supabase.storage.from("contact-photos").createSignedUrls(paths, 60 * 60);
+  const urlByPath = new Map((data ?? []).map((d) => [d.path, d.signedUrl]));
+  wanted.forEach((c) => {
+    c.photoUrl = urlByPath.get(primaryByContact.get(c.id) as string) ?? null;
+  });
+  return contacts;
 }
 
 export async function getSearchableContacts(filters: ContactSearchFilters = {}) {
   const dataset = await loadContactDataset();
   const contacts = buildContactListItems(dataset);
-  return applyContactFilters(contacts, filters);
+  const filtered = applyContactFilters(contacts, filters);
+  if (filters.influencer === "yes") {
+    filtered.sort((a, b) => (b.followersCount ?? 0) - (a.followersCount ?? 0));
+  }
+  return attachPhotoUrls(filtered, dataset);
 }
 
 export async function getContactSearchSuggestions(query: string, limit = 8) {
@@ -1020,12 +1093,30 @@ export async function getDashboardInsights() {
       pendingCards: pendingCards.length,
       noOwner: contacts.filter((contact) => !contact.ownerStaff).length,
       noCategory: contacts.filter((contact) => !contact.category).length,
+      noEmail: contacts.filter((contact) => !contact.email).length,
+      noPhone: contacts.filter((contact) => !contact.phone).length,
+      noPhoto: contacts.filter((contact) => !contact.hasProfileImage).length,
+      withPhoto: contacts.filter((contact) => contact.hasProfileImage).length,
     },
     topCategories: countByLabel(contacts.map((contact) => contact.category)),
     topOwners: countByLabel(contacts.map((contact) => contact.ownerStaff)),
     topSources: countByLabel(contacts.flatMap((contact) => contact.sourceSheets)),
     topTags: countByLabel(contacts.flatMap((contact) => contact.tags)),
     recentContacts: contacts.slice(0, 8),
+    coreContacts: [...contacts]
+      .map((contact) => ({
+        contact,
+        score:
+          (contact.cooperationLevel === "★★★" ? 50 : contact.cooperationLevel === "★★" ? 30 : contact.cooperationLevel === "★" ? 15 : 0) +
+          contact.events.length * 5 +
+          (contact.isMedia ? 8 : 0) +
+          (contact.isInfluencer ? 8 : 0) +
+          (contact.email ? 3 : 0) +
+          (contact.phone ? 3 : 0),
+      }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 10)
+      .map(({ contact }) => contact),
     duplicateCount: duplicates.length,
   } as DashboardInsights & { duplicateCount: number };
 }

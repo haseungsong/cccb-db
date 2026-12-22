@@ -21,10 +21,23 @@ export async function saveContactProfilePhoto(
   if (!file.type.startsWith("image/")) {
     throw new Error("이미지 파일만 업로드할 수 있습니다.");
   }
+  return saveContactProfilePhotoBytes(
+    supabase,
+    contactId,
+    Buffer.from(await file.arrayBuffer()),
+    file.type || "image/jpeg",
+  );
+}
 
-  const extension = getImageExtension(file);
+export async function saveContactProfilePhotoBytes(
+  supabase: SupabaseClient,
+  contactId: string,
+  buffer: Buffer,
+  contentType = "image/jpeg",
+) {
+  const extension =
+    contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : "jpg";
   const path = `${contactId}/${new Date().toISOString().slice(0, 10)}-${crypto.randomUUID()}.${extension}`;
-  const buffer = Buffer.from(await file.arrayBuffer());
 
   const existingImages = await supabase
     .from("contact_images")
@@ -37,7 +50,7 @@ export async function saveContactProfilePhoto(
   }
 
   const uploadResult = await supabase.storage.from("contact-photos").upload(path, buffer, {
-    contentType: file.type || "image/jpeg",
+    contentType,
     upsert: false,
   });
 

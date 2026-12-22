@@ -44,30 +44,20 @@ export default async function RootLayout({
             {actor ? (
               <div className="flex w-full flex-col gap-3 lg:w-auto lg:items-end">
                 <nav className="flex w-full flex-wrap items-center gap-2 rounded-[1.5rem] border border-slate-200 bg-white px-2 py-2 text-sm text-slate-700 shadow-sm lg:w-auto lg:rounded-full">
-                  <Link href="/cards" className="rounded-full px-3 py-2 font-medium hover:bg-slate-100">
-                    연락처
-                  </Link>
-                  <Link href="/cards/new" className="rounded-full px-3 py-2 font-medium hover:bg-slate-100">
-                    수동 등록
-                  </Link>
-                  <Link href="/events" className="rounded-full px-3 py-2 font-medium hover:bg-slate-100">
-                    행사
-                  </Link>
-                  <Link href="/broadcasts" className="rounded-full px-3 py-2 font-medium hover:bg-slate-100">
-                    발송
-                  </Link>
-                  <Link href="/review" className="rounded-full px-3 py-2 font-medium hover:bg-slate-100">
-                    검수
-                  </Link>
-                  <Link href="/insights" className="rounded-full px-3 py-2 font-medium hover:bg-slate-100">
-                    인사이트
-                  </Link>
-                  <Link href="/upload" className="rounded-full px-3 py-2 font-medium hover:bg-slate-100">
-                    OCR 업로드
-                  </Link>
-                  <Link href="/import" className="rounded-full px-3 py-2 font-medium hover:bg-slate-100">
-                    엑셀 가져오기
-                  </Link>
+                  <Link href="/" className="rounded-full px-3 py-2 font-medium hover:bg-slate-100">홈</Link>
+                  <Link href="/cards" className="rounded-full px-3 py-2 font-medium hover:bg-slate-100">연락처</Link>
+                  <Link href="/upload" className="rounded-full bg-cyan-600 px-4 py-2 font-semibold text-white hover:bg-cyan-700">명함 등록</Link>
+                  <Link href="/events" className="rounded-full px-3 py-2 font-medium hover:bg-slate-100">행사</Link>
+                  <details className="relative">
+                    <summary className="cursor-pointer list-none rounded-full px-3 py-2 font-medium hover:bg-slate-100">관리</summary>
+                    <div className="absolute right-0 z-50 mt-2 w-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-lg">
+                      <Link href="/cards/new" className="block rounded-xl px-3 py-2 hover:bg-slate-100">수동 등록</Link>
+                      <Link href="/review" className="block rounded-xl px-3 py-2 hover:bg-slate-100">검수·중복</Link>
+                      <Link href="/broadcasts" className="block rounded-xl px-3 py-2 hover:bg-slate-100">발송</Link>
+                      <Link href="/insights" className="block rounded-xl px-3 py-2 hover:bg-slate-100">인사이트</Link>
+                      <Link href="/import" className="block rounded-xl px-3 py-2 hover:bg-slate-100">엑셀 가져오기</Link>
+                    </div>
+                  </details>
                 </nav>
                 <div className="flex items-center gap-3 text-sm">
                   <div className="rounded-full border border-slate-200 bg-white px-4 py-2 text-slate-700 shadow-sm">
@@ -89,7 +79,15 @@ export default async function RootLayout({
             ) : null}
           </div>
         </div>
-        <div className="flex min-h-[calc(100vh-73px)] flex-col">{children}</div>
+        <div className="flex min-h-[calc(100vh-73px)] flex-col pb-20 lg:pb-0">{children}</div>
+        {actor ? (
+          <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-slate-200 bg-white/95 text-center text-xs font-semibold text-slate-700 backdrop-blur lg:hidden">
+            <Link href="/" className="py-3">홈</Link>
+            <Link href="/cards" className="py-3">연락처</Link>
+            <Link href="/upload" className="py-3 text-cyan-700">명함 등록</Link>
+            <Link href="/events" className="py-3">행사</Link>
+          </nav>
+        ) : null}
       </body>
     </html>
   );

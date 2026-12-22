@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SearchAutocomplete } from "@/app/_components/search-autocomplete";
+import { ContactAvatar } from "@/app/_components/contact-avatar";
 import {
   getDashboardInsights,
   getDuplicateCandidates,
@@ -179,6 +180,48 @@ export default async function Home() {
         </article>
       </section>
 
+      <section className="grid gap-6 lg:grid-cols-2">
+        <article className="rounded-3xl border border-amber-200 bg-amber-50 p-6 shadow-sm">
+          <h2 className="text-xl font-semibold text-slate-950">연말 명함 정리</h2>
+          <p className="mt-2 text-sm leading-6 text-slate-600">
+            사진 있는 연락처 {insights.totals.withPhoto}명 / 전체 {insights.totals.contacts}명. 아래 항목을 눌러 바로 정리하세요.
+          </p>
+          <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
+            {[
+              ["/review", "중복 후보", duplicates.length],
+              ["/cards?missing=email", "이메일 없음", insights.totals.noEmail],
+              ["/cards?missing=phone", "전화 없음", insights.totals.noPhone],
+              ["/cards?missing=owner", "담당자 없음", insights.totals.noOwner],
+              ["/cards?missing=photo&influencer=yes", "사진 없는 인플루언서", insights.totals.noPhoto],
+              ["/cards?influencer=yes", "인플루언서 전체", insights.totals.influencers],
+            ].map(([href, label, count]) => (
+              <Link key={label as string} href={href as string} className="rounded-2xl bg-white px-4 py-3 shadow-sm transition hover:bg-amber-100">
+                <div className="text-slate-600">{label}</div>
+                <div className="mt-1 text-2xl font-semibold text-slate-950">{count}건</div>
+              </Link>
+            ))}
+          </div>
+        </article>
+
+        <article className="rounded-3xl border border-violet-200 bg-violet-50 p-6 shadow-sm">
+          <h2 className="text-xl font-semibold text-slate-950">내년 행사 핵심 인사 추천</h2>
+          <p className="mt-2 text-sm leading-6 text-slate-600">협력도, 행사 참석 이력, 언론·인플루언서 여부를 합쳐 우선순위를 매겼어요.</p>
+          <div className="mt-5 space-y-2">
+            {insights.coreContacts.slice(0, 6).map((contact, index) => (
+              <Link key={contact.id} href={`/cards/${contact.id}`} className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm transition hover:bg-violet-100">
+                <span className="w-6 text-center font-bold text-violet-700">{index + 1}</span>
+                <ContactAvatar name={contact.name} photoUrl={contact.photoUrl} size={44} />
+                <span className="flex-1">
+                  <span className="block font-semibold text-slate-950">{contact.name}</span>
+                  <span className="block text-xs text-slate-500">{contact.company || "기관 미상"} · 행사 {contact.events.length}회 · 담당 {contact.ownerStaff || "미지정"}</span>
+                </span>
+                {contact.cooperationLevel ? <span className="text-rose-600">{contact.cooperationLevel}</span> : null}
+              </Link>
+            ))}
+          </div>
+        </article>
+      </section>
+
       <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
@@ -206,7 +249,8 @@ export default async function Home() {
                 className="block rounded-2xl border border-slate-200 p-4 transition hover:border-cyan-300 hover:bg-cyan-50/40"
               >
                 <div className="flex items-start justify-between gap-4">
-                  <div>
+                  <ContactAvatar name={contact.name} photoUrl={contact.photoUrl} size={56} />
+                  <div className="flex-1">
                     <h3 className="text-lg font-semibold text-slate-950">
                       {contact.name}
                     </h3>

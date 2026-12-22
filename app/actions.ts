@@ -7,6 +7,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { normalizeCooperationLevel } from "@/lib/contacts/cooperation";
 import { buildContactsCsv, buildContactsExportEmailSubject, buildContactsExportEmailText, buildContactsExportFileName } from "@/lib/contacts/export";
 import { saveContactProfilePhoto } from "@/lib/contacts/photo";
+import { extractInstagramHandle, fetchInstagramProfilePhoto } from "@/lib/contacts/instagram";
 import { getSearchableContacts } from "@/lib/contacts/queries";
 import { buildContactSearchParams, normalizeContactSearchFilters } from "@/lib/contacts/search";
 import { hasSmtpConfig, sendEmailWithAttachments } from "@/lib/email/smtp";
@@ -805,4 +806,58 @@ export async function createWhatsAppTestAction(formData: FormData) {
   const params = buildContactSearchParams(filters);
   params.set("broadcastStatus", "whatsapp-prepared");
   redirect(`/broadcasts?${params.toString()}`);
+}
+
+export async function fetchInstagramPhotoAction(formData: FormData) {
+  const actor = await requireActorContext();
+  const contactId = getText(formData, "contactId");
+  const supabase = createSupabaseAdminClient();
+  const { data: contact, error } = await supabase
+    .from("contacts")
+    .select("id, website")
+    .eq("id", contactId)
+    .single();
+  if (error || !contact) {
+    redirect(`/cards/${contactId}?photoStatus=not-found`);
+  }
+  try {
+    await fetchInstagramProfilePhoto(supabase, contactId, contact.website);
+    await createAuditLog(contactId, "instagram-photo-fetch", { handle: extractInstagramHandle(contact.website) }, actor);
+  } catch {
+    redirect(`/cards/${contactId}?photoStatus=failed`);
+  }
+  revalidatePath(`/cards/${contactId}`);
+  revalidatePath("/cards");
+  redirect(`/cards/${contactId}?photoStatus=done`);
+}
+
+export async function bulkFetchInstagramPhotosAction() {
+  const actor = await requireActorContext();
+  const supabase = createSupabaseAdminClient();
+  const { data: contacts } = await supabase
+    .from("contacts")
+    .select("id, website")
+    .eq("is_influencer", true)
+    .ilike("website", "%instagram.com%")
+    .limit(500);
+  const { data: images } = await supabase
+    .from("contact_images")
+    .select("contact_id")
+    .eq("image_kind", "profile");
+  const hasPhoto = new Set((images ?? []).map((row) => row.contact_id));
+  const targets = (contacts ?? []).filter((c) => !hasPhoto.has(c.id)).slice(0, 25);
+  let done = 0;
+  let failed = 0;
+  for (const target of targets) {
+    try {
+      await fetchInstagramProfilePhoto(supabase, target.id, target.website);
+      await createAuditLog(target.id, "instagram-photo-fetch", { bulk: true }, actor);
+      done += 1;
+    } catch {
+      failed += 1;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 600));
+  }
+  revalidatePath("/cards");
+  redirect(`/cards?influencer=yes&photoBulk=done-${done}-failed-${failed}`);
 }

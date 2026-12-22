@@ -15,9 +15,9 @@ export async function runGoogleVisionOCR(imageBuffer: Buffer) {
         requests: [
           {
             image: { content: imageBase64 },
-            features: [{ type: "TEXT_DETECTION" }],
+            features: [{ type: "DOCUMENT_TEXT_DETECTION" }],
             imageContext: {
-              languageHints: ["pt-BR", "pt", "en"],
+              languageHints: ["pt-BR", "pt", "en", "ko"],
             },
           },
         ],

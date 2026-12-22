@@ -5,18 +5,23 @@ import {
   addContactToEventAction,
   completeContactFollowupAction,
   createContactFollowupAction,
+  fetchInstagramPhotoAction,
   removeContactEventAction,
 } from "@/app/actions";
 import { ContactForm } from "@/app/cards/_components/contact-form";
 import { getContactDetail, getContactFormOptions } from "@/lib/contacts/queries";
 import { getContactActivity, getContactFollowups } from "@/lib/ops/queries";
+import { formatFollowers } from "@/lib/contacts/instagram";
 
 export default async function CardDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<{ photoStatus?: string }>;
 }) {
   const { id } = await params;
+  const photoStatus = (await searchParams)?.photoStatus;
   const [contact, options, followups, activity] = await Promise.all([
     getContactDetail(id),
     getContactFormOptions(),
@@ -79,9 +84,77 @@ export default async function CardDetailPage({
                 </span>
               ) : null}
             </div>
+            <div className="flex flex-wrap gap-2 pt-1">
+              {contact.phone ? (
+                <a
+                  href={`https://wa.me/${contact.phone.replace(/\D/g, "").replace(/^(?!55)/, "55")}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white"
+                >
+                  WhatsApp
+                </a>
+              ) : null}
+              {contact.email ? (
+                <a
+                  href={`mailto:${contact.email}`}
+                  className="rounded-full bg-cyan-600 px-4 py-2 text-sm font-semibold text-white"
+                >
+                  이메일 보내기
+                </a>
+              ) : null}
+              {contact.website?.includes("instagram.com") ? (
+                <>
+                  <a
+                    href={contact.website}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="rounded-full bg-fuchsia-600 px-4 py-2 text-sm font-semibold text-white"
+                  >
+                    인스타그램
+                  </a>
+                  <form action={fetchInstagramPhotoAction}>
+                    <input type="hidden" name="contactId" value={contact.id} />
+                    <button
+                      type="submit"
+                      className="rounded-full border border-fuchsia-300 bg-fuchsia-50 px-4 py-2 text-sm font-semibold text-fuchsia-900"
+                    >
+                      인스타 프로필 사진 가져오기
+                    </button>
+                  </form>
+                </>
+              ) : null}
+            </div>
+            {photoStatus === "done" ? (
+              <p className="text-sm font-medium text-emerald-700">프로필 사진을 가져왔어요.</p>
+            ) : photoStatus === "failed" ? (
+              <p className="text-sm font-medium text-rose-700">사진을 가져오지 못했어요. 인스타 주소를 확인해주세요.</p>
+            ) : null}
           </div>
         </div>
       </section>
+
+      {contact.isInfluencer || contact.instagramHandle ? (
+        <section className="rounded-3xl border border-violet-200 bg-violet-50 p-6 shadow-sm">
+          <h2 className="text-lg font-semibold text-slate-950">인플루언서 정보</h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3 text-sm">
+            <div className="rounded-2xl bg-white p-4">
+              <div className="text-xs font-semibold text-slate-500">인스타그램</div>
+              <div className="mt-1 font-semibold text-slate-950">{contact.instagramHandle ? `@${contact.instagramHandle}` : "미등록"}</div>
+            </div>
+            <div className="rounded-2xl bg-white p-4">
+              <div className="text-xs font-semibold text-slate-500">팔로워</div>
+              <div className="mt-1 text-xl font-bold text-violet-700">{contact.followersCount ? formatFollowers(contact.followersCount) : "미확인"}</div>
+              {contact.followersCount ? <div className="text-xs text-slate-500">{contact.followersCount.toLocaleString()}명</div> : null}
+            </div>
+            <div className="rounded-2xl bg-white p-4">
+              <div className="text-xs font-semibold text-slate-500">마지막 갱신</div>
+              <div className="mt-1 font-semibold text-slate-950">{contact.followersUpdatedAt ? new Date(contact.followersUpdatedAt).toLocaleDateString("ko-KR") : "-"}</div>
+              <div className="text-xs text-slate-500">사진 가져오기를 누르면 팔로워도 함께 갱신돼요</div>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <section className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
         <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">

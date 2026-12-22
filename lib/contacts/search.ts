@@ -14,6 +14,7 @@ type RawSearchParams = {
   hasPhoto?: string;
   status?: string;
   cooperation?: string;
+  missing?: string;
 };
 
 function normalizeFilterValue(value: string | null | undefined, fallback = "all") {
@@ -37,6 +38,7 @@ export function normalizeContactSearchFilters(params: RawSearchParams): ContactS
       normalizeFilterValue(params.cooperation) === "all"
         ? "all"
         : normalizeCooperationLevel(params.cooperation),
+    missing: params.missing?.trim() || undefined,
   };
 }
 
@@ -59,6 +61,7 @@ export function buildContactSearchParams(filters: ContactSearchFilters) {
     "hasPhoto",
     "status",
     "cooperation",
+    "missing",
   ];
 
   selectiveFilters.forEach((key) => {
